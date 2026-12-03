@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { PassThrough } = require('node:stream');
+const { USD_UAH_RATE } = require("../monobank");
 const { createStandard, catalogFiles, interpretStatus, paidThrough } = require('../standard-subscription');
 
 const user = { id: 'customer', email_verified_at: new Date() };
@@ -113,7 +114,7 @@ test('checkout requires consent, is reused, grants access only after bank paymen
  const denied={};await s.checkout(denied,user,false);assert.equal(denied.status,400);assert.equal(state.requests.length,0);
  const start={};await s.checkout(start,user,true);assert.equal(start.status,201);
  const {payload}=state.requests[0];
- assert.equal(payload.amount,70500);assert.equal(payload.interval,'1m');
+ assert.equal(payload.amount,1500*USD_UAH_RATE);assert.equal(payload.interval,'1m');
  assert.match(payload.redirectUrl,/subscription=return/);
  const retry={};await s.checkout(retry,user,true);assert.deepEqual(retry.data,start.data);
  assert.equal(state.requests.filter(x=>x.path==='create').length,1);
@@ -124,7 +125,7 @@ test('checkout requires consent, is reused, grants access only after bank paymen
  await s.callback({},callback);
  await s.callback({},callback);
  assert.equal(state.notices.length,1);
- assert.equal(state.notices[0].amount_kop,70500);
+ assert.equal(state.notices[0].amount_kop,1500*USD_UAH_RATE);
  const paid={};await s.status(paid,user);assert.equal(paid.data.active,true);
  const cancel={};await s.cancel(cancel,user);
  assert.equal(cancel.data.cancelled,true);assert.equal(cancel.data.active,true);
@@ -153,7 +154,7 @@ test('checkout requires consent, is reused, grants access only after bank paymen
 test('Ultra has its own billing amount; Pro cannot issue an Ultra download',async()=>{
  const pro=setup();
  await pro.subscription.checkout({},user,true,'pro');
- assert.equal(pro.state.requests[0].payload.amount,117500);
+ assert.equal(pro.state.requests[0].payload.amount,2500*USD_UAH_RATE);
  const callback=pro.state.requests[0].payload.webHookUrls.chargeUrl.split('/').at(-1);
  pro.state.bankData={...bank(pro.state.row),summary:{totalPaid:1,totalFailed:0}};
  await pro.subscription.callback({},callback);
@@ -253,7 +254,7 @@ test('a paid top-up grants Ultra only through the existing Pro period and next-p
  await subscription.status(before,user);
  assert.equal(before.data.tier,'standard');
  assert.equal(before.data.upgrade.amountCents,1000);
- assert.equal(before.data.upgrade.amountKop,before.data.upgrade.amountCents*47);
+ assert.equal(before.data.upgrade.amountKop,before.data.upgrade.amountCents*USD_UAH_RATE);
  const end=before.data.paidUntil;
  const tooLow={};
  await subscription.upgrade(tooLow,user,1);

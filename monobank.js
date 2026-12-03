@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 
-const USD_UAH_RATE = 47;
+const USD_UAH_RATE = 46;
 const API = 'https://api.monobank.ua';
 const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const VALIDITY_SECONDS = 3600;
@@ -105,7 +105,7 @@ function createMonobank(settings, deps) {
         'SELECT page_url,amount_kop,rate_uah,expires_at,status FROM monobank_invoices WHERE order_id=$1 ORDER BY id DESC LIMIT 1',
         [orderId]
       );
-      if (previous.rowCount && Number(previous.rows[0].rate_uah) === USD_UAH_RATE && ['created','processing'].includes(previous.rows[0].status) && new Date(previous.rows[0].expires_at).getTime() > Date.now()) {
+      if (previous.rowCount && ['created','processing'].includes(previous.rows[0].status) && new Date(previous.rows[0].expires_at).getTime() > Date.now()) {
         await db.query('COMMIT');
         const p = previous.rows[0];
         return reply(res, 200, {pageUrl: p.page_url, amountKop: p.amount_kop, currency: 'UAH', usdCents: result.rows[0].total_cents, rate: Number(p.rate_uah), expiresAt: p.expires_at});
