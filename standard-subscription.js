@@ -280,7 +280,6 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
         WHERE subscription_id=$1 AND period_end=$2 AND status='created'`,[row.id,row.paid_until]);
       if (pending) {
         quote.amountKop = pending.amount_kop;
-        quote.amountCents = Math.round(pending.amount_kop / USD_UAH_RATE);
       }
     }
     return reply(res, 200, {
