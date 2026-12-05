@@ -65,8 +65,8 @@
     return '<section class="rp-plan rp-plan-tiers' + (home ? ' rp-plan-home' : '') + '" id="standard-plan" aria-labelledby="rp-plan-title">' +
       '<div class="rp-plan-copy"><p class="rp-plan-kicker">THE ROUTINE LIBRARY</p><' + heading + ' id="rp-plan-title" data-i18n="Choose your plan.">Choose your plan.</' + heading + '>' +
       '<p>Preview the routines and choose the downloads you want.</p></div>' +
-      free + offer('standard','Pro',15,'The essentials for your next set.') +
-      offer('pro','Ultra',25,'The full library, including Ultra exclusives.') + '</section>';
+      offer('standard','Pro',15,'The essentials for your next set.') +
+      offer('pro','Ultra',25,'The full library, including Ultra exclusives.') + free + '</section>';
   }
   const nav = document.querySelector('.site-header nav');
   if (nav) {
