@@ -235,6 +235,10 @@ body > footer {
   gap: 12px;
   text-align: center;
 }
+body.rp-video-wide > footer {
+  background: #0c0f1838;
+  backdrop-filter: blur(5px);
+}
 body > footer > :is(a, .footer-copy, .social-links, .legal-links, .seller-line) {
   grid-column: 1 / -1;
 }
