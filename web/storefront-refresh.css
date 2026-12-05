@@ -463,3 +463,6 @@ body[data-page="about"] .contact-band a.cta[href^="mailto:"],
 #cookie-consent .consent-actions button.primary { background: #244fbd !important; }
 body[data-page="routines"] .rp-card-media > img[hidden] { display: none !important; }
 .rp-cover-unavailable { padding: 1rem; color: #bac5d6; text-align: center; }
+
+/* The content landmark receives focus after navigation, without a page-wide ring. */
+main[tabindex="-1"]:focus { outline: none; }
