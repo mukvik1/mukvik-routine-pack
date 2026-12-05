@@ -37,6 +37,14 @@
     box.dataset.rpAuthReady='';
   }
 
+  const editorial = document.documentElement.hasAttribute('data-rp-editorial');
+  if (editorial) {
+    for (const brand of document.querySelectorAll('.site-header .logo-wrap, body > footer > a:first-child')) {
+      if (!brand.querySelector('img')) continue;
+      brand.setAttribute('aria-label', 'Routine Pack');
+      brand.replaceChildren(Object.assign(document.createElement('span'), {className:'rp-editorial-wordmark',textContent:'Routine Pack'}));
+    }
+  }
   const mainContent = document.querySelector('main');
   if (mainContent) {
     mainContent.id ||= 'main-content';
@@ -138,7 +146,20 @@
         <video controls playsinline preload="none" poster="${featuredMedia}.jpg" src="${featuredMedia}.mp4" aria-labelledby="rp-featured-title"></video>
       </section>`);
     }
-    if(actions) actions.innerHTML='<a class="rp-get-started" href="/price/">Get Started</a>';
+    if (editorial && actions && hero.querySelector('.rp-hero-copy h1')) {
+      const title = hero.querySelector('.rp-hero-copy h1');
+      title.dataset.i18n = 'Built for the booth.';
+      title.textContent = title.dataset.i18n;
+      const description = document.createElement('p');
+      description.className = 'rp-editorial-lead';
+      description.dataset.i18n = 'Study the transition, hear it in the mix, and make it part of your next set.';
+      description.textContent = description.dataset.i18n;
+      title.before(Object.assign(document.createElement('p'), {className:'rp-editorial-credit',textContent:'MUKVIK'}));
+      actions.before(description);
+      const featuredVideo = hero.querySelector('.rp-featured-routine video');
+      featuredVideo?.addEventListener('play', () => { featuredVideo.dataset.editorialPlayback = ''; }, {once:true});
+      actions.innerHTML = '<a class="rp-editorial-browse" data-i18n="Browse the library" href="/routines/">Browse the library</a><a class="rp-editorial-free" data-i18n="Browse free routines" href="/routines/#free-routines">Browse free routines</a>';
+    } else if(actions) actions.innerHTML='<a class="rp-get-started" href="/price/">Get Started</a>';
     const brands = [
       ['rekordbox', 'rekordbox.svg'], ['Serato', 'serato.svg'],
       ['VirtualDJ', 'virtualdj-white.svg'], ['TRAKTOR', 'traktor.svg'],

@@ -1,4 +1,5 @@
 (() => {
+ if(document.documentElement.hasAttribute('data-rp-editorial'))return;
  if(window.parent!==window && window.name==='rp-content-frame'){
    document.documentElement.classList.add('rp-embedded-page');
    document.body.classList.add('rp-video-wide','rp-video-pages');
