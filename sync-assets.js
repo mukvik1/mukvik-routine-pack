@@ -66,10 +66,17 @@ async function download(relativePath) {
     for (const [locale, [skip, unavailable]] of Object.entries(require('./config/storefront-accessibility.json'))) {
       Object.assign(messages[locale] ??= {}, {'Skip to content':skip,'Preview unavailable':unavailable});
     }
+    for (const [locale,[heading,description,browse]] of Object.entries(require('./config/editorial-hero.json'))) {
+      Object.assign(messages[locale] ??= {}, {
+        'Built for the booth.':heading,
+        'Study the transition, hear it in the mix, and make it part of your next set.':description,
+        'Browse the library':browse
+      });
+    }
     bytes=Buffer.from(JSON.stringify(messages));
   }
   if(relativePath.endsWith('.html')){
-    bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/i18n\.js(?:\?[^"]*)?"/g,'src="/i18n.js?v=19"'));
+    bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/i18n\.js(?:\?[^"]*)?"/g,'src="/i18n.js?v=20"'));
   }
   if (relativePath === 'index.html') {
     const html = bytes.toString('utf8');
@@ -107,7 +114,7 @@ async function download(relativePath) {
     ));
   }
   if (relativePath.endsWith('.html')) {
-    bytes = Buffer.from(bytes.toString('utf8').replace(/src="\/store-account\.js(?:\?[^"]*)?"/g,'src="/store-account.js?v=20261205-storefront"'));
+    bytes = Buffer.from(bytes.toString('utf8').replace(/src="\/store-account\.js(?:\?[^"]*)?"/g,'src="/store-account.js?v=20261205-editorial"'));
   }
   if(relativePath.endsWith('.html')){
     bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/video-background\.js(?:\?[^"]*)?"/g,'src="/video-background.js?v=20261024-routine-cards"'));
@@ -229,11 +236,11 @@ document.querySelectorAll('[data-cookie-settings]')`);
     html=html.replace(/(<video\b[^>]*\bpreload=")metadata(")/g,'$1none$2');
     if (/^(packs|routines|free|about|legal)\//.test(relativePath)) {
       if (!html.includes('href="/video-background.css')) html=html.replace('</head>','<link rel="stylesheet" href="/video-background.css?v=20261024-persistent-background"></head>');
-      if (!html.includes('src="/video-background.js')) html=html.replace('</body>','<script src="/video-background.js?v=20261205-storefront" defer></script></body>');
+      if (!html.includes('src="/video-background.js')) html=html.replace('</body>','<script src="/video-background.js?v=20261205-editorial" defer></script></body>');
     }
-    html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261205-storefront');
+    html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261205-editorial');
     if(relativePath==='packs/index.html')html=html.replace('<strong>$49</strong>','<del data-pack-list-price hidden>$49</del><strong data-pack-current-price>$49</strong>');
-    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=55"><script defer src="/storefront-refresh.js?v=53"></script></head>');
+    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=55"><script defer src="/storefront-refresh.js?v=54"></script></head>');
     bytes=Buffer.from(html);
   }
 
@@ -343,6 +350,20 @@ async function refreshPromotionalPosters() {
   }
 }
 
+async function applyEditorialTheme(directory) {
+  for (const entry of await fs.readdir(directory,{withFileTypes:true})) {
+    const filename = path.join(directory,entry.name);
+    if (entry.isDirectory() && !['assets','downloads'].includes(entry.name)) {
+      await applyEditorialTheme(filename);
+    } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      const original = await fs.readFile(filename,'utf8');
+      const html = original.replace(/<html\b/i,'<html data-rp-editorial')
+        .replace('</head>','<link rel="stylesheet" href="/editorial.css?v=1"></head>');
+      await fs.writeFile(filename,html);
+    }
+  }
+}
+
 async function updateSearchMetadata() {
   const pages = [
     ['', 'Routine Pack by MUKVIK | DJ routines and video lessons', 'Explore DJ routines by MUKVIK, watch video lessons and download tracks for your next set.'],
@@ -372,16 +393,16 @@ async function updatePricePage() {
   const filename=path.join(__dirname,'web','price','index.html');
   let html=await fs.readFile(filename,'utf8');
   html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=55')
-    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=53')
-    .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261205-storefront')
-    .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=19')
-    .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261205-storefront');
+    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=54')
+    .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261205-editorial')
+    .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=20')
+    .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261205-editorial');
   const consent=['cookie-consent','privacy'].map(id=>homepage.match(new RegExp('<(aside|dialog)\\b[^>]*id="'+id+'"[^>]*>[\\s\\S]*?</(?:aside|dialog)>'))?.[0]||'').join('');
   if(!html.includes('id="cookie-consent"'))html=html.replace('<script defer src="/i18n.js',consent+'<script defer src="/i18n.js');
   await fs.writeFile(filename,html);
 }
 
-(async()=>{let next=0;await Promise.all([importHomePerformance(path.join(__dirname,"web","assets","videos")), ...Array.from({length:6},async()=>{while(next<files.length){const file=files[next++];await download(file);}})]);await refreshPromotionalPosters();await updatePricePage();await require('./scripts/download-drive-preview').downloadDrivePreview(process.env,{save:async(name,bytes)=>{const destination=path.join(__dirname,'web','assets','videos',name);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.writeFile(destination,bytes);console.log('Downloaded public preview asset: '+name);}});await require('./scripts/import-free-routines').importFreeRoutines(process.env);await require('./scripts/import-call-me-maybe').importCallMeMaybe(process.env);await require('./scripts/import-free-pack-previews').importFreePackPreviews(process.env);await require('./scripts/sanitize-routine-archives').sanitizeRoutineArchives();await require('./scripts/import-routine-media').importRoutineMedia(process.env);await require('./scripts/remove-legacy-storefront').cleanStorefrontPages(path.join(__dirname,'web'));await updateSearchMetadata();})().catch((error) => {
+(async()=>{let next=0;await Promise.all([importHomePerformance(path.join(__dirname,"web","assets","videos")), ...Array.from({length:6},async()=>{while(next<files.length){const file=files[next++];await download(file);}})]);await refreshPromotionalPosters();await updatePricePage();await require('./scripts/download-drive-preview').downloadDrivePreview(process.env,{save:async(name,bytes)=>{const destination=path.join(__dirname,'web','assets','videos',name);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.writeFile(destination,bytes);console.log('Downloaded public preview asset: '+name);}});await require('./scripts/import-free-routines').importFreeRoutines(process.env);await require('./scripts/import-call-me-maybe').importCallMeMaybe(process.env);await require('./scripts/import-free-pack-previews').importFreePackPreviews(process.env);await require('./scripts/sanitize-routine-archives').sanitizeRoutineArchives();await require('./scripts/import-routine-media').importRoutineMedia(process.env);await require('./scripts/remove-legacy-storefront').cleanStorefrontPages(path.join(__dirname,'web'));await updateSearchMetadata();await applyEditorialTheme(path.join(__dirname,'web'));})().catch((error) => {
   console.error(error.message);
   process.exit(1);
 });
