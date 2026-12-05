@@ -1,7 +1,3 @@
-.rp-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1000}
-body.rp-navigation-shell>.rp-snow:not([hidden]){display:block!important}
-.rp-snow i{position:absolute;top:-8px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;opacity:.72;box-shadow:0 0 5px #fff8;animation:rp-snow-fall var(--time) linear var(--delay) infinite}
-@keyframes rp-snow-fall{to{transform:translate(var(--drift),calc(100vh + 18px))}}
 .rp-software,.rp-author,.rp-plan,.rp-routine-intro{width:min(1120px,calc(100% - 36px));margin:36px auto;color:#f5f6ff}
 .rp-software{overflow:hidden;background:transparent;border:0;padding:16px 0;-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}
 .rp-ticker{display:flex;width:100%}
@@ -26,11 +22,11 @@ body.rp-navigation-shell>.rp-snow:not([hidden]){display:block!important}
 @media(max-width:999px){
   .rp-home .rp-hero>.rp-software{width:100%;min-width:0;margin:24px 0 0;order:2;-webkit-mask-image:none;mask-image:none}
   .rp-home .rp-hero>.rp-hero-copy{order:1}
-  .rp-ticker{width:max-content;min-width:200%;animation:rp-ticker 25s linear infinite}
+  .rp-ticker{min-width:0}
   .rp-logo-group{min-width:0;flex:1 0 auto}
   .rp-logo-group img{width:clamp(104px,17vw,150px)}
 }
-@keyframes rp-ticker{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
 .rp-author{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);overflow:hidden;align-items:center;background:#1b2132;border:1px solid #475575;border-radius:16px}
 .rp-author img{display:block;width:100%;height:100%;min-height:0;aspect-ratio:1280/851;object-fit:cover;object-position:center}
 .rp-author div{padding:24px}
@@ -61,7 +57,7 @@ body.rp-navigation-shell>.rp-snow:not([hidden]){display:block!important}
 body[data-page="routines"] .rp-plan{margin-top:20px;margin-bottom:40px}
 .rp-get-started:focus-visible,.rp-plan a:focus-visible{outline:2px solid #adc2ff;outline-offset:4px}
 
-@media(max-width:700px){.rp-author,.rp-plan{grid-template-columns:1fr}.rp-author img{height:auto}.rp-logo-group{gap:38px;padding-right:38px}.rp-logo-group img{height:32px;max-width:140px}.rp-logo-group img[src$="djay-official.png"]{height:37px}.rp-logo-group img[src$="traktor.svg"]{height:28px}.rp-logo-group img[src$="virtualdj-white.svg"]{height:32px}.rp-snow i:nth-child(n+35){display:none}}
+@media(max-width:700px){.rp-author,.rp-plan{grid-template-columns:1fr}.rp-author img{height:auto}.rp-logo-group{gap:38px;padding-right:38px}.rp-logo-group img{height:32px;max-width:140px}.rp-logo-group img[src$="djay-official.png"]{height:37px}.rp-logo-group img[src$="traktor.svg"]{height:28px}.rp-logo-group img[src$="virtualdj-white.svg"]{height:32px}}
 @media(prefers-reduced-motion:reduce){body.rp-navigation-shell>.rp-snow:not([hidden]),.rp-snow{display:none!important}.rp-ticker{animation:none;width:100%;min-width:0;overflow-x:auto}.rp-logo-group:nth-child(2){display:none}}
 .rp-standard-actions,.rp-standard-download{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 .rp-standard-cta{display:grid;gap:10px;margin-top:12px}
@@ -446,3 +442,24 @@ body[data-page="routines"] .individual-grid .routine-detail-link {
 }
 
 .rp-catalog-empty[hidden] {display:none}
+
+
+.rp-skip-link {
+  position: fixed; z-index: 1200; inset-block-start: max(.75rem, env(safe-area-inset-top));
+  inset-inline-start: max(.75rem, env(safe-area-inset-left)); padding: .8rem 1rem;
+  color: #0d1119; background: #b9d2ff; clip-path: inset(50%); white-space: nowrap;
+}
+.rp-skip-link:focus { clip-path: none; }
+@media(max-width:999px) {
+  .rp-home .rp-hero .rp-software { overflow: visible; }
+  .rp-home .rp-hero .rp-logo-group {
+    width: 100%; padding: 0; flex-wrap: wrap; justify-content: center; gap: 16px 22px;
+  }
+  .rp-home .rp-hero .rp-logo-group img { max-width: 104px; height: 25px; }
+}
+body[data-page] > footer { padding-block-end: max(2rem, env(safe-area-inset-bottom)); }
+.rp-plan-copy h1 { font-size: clamp(2.2rem, 5vw, 4rem); overflow-wrap: anywhere; }
+body[data-page="about"] .contact-band a.cta[href^="mailto:"],
+#cookie-consent .consent-actions button.primary { background: #244fbd !important; }
+body[data-page="routines"] .rp-card-media > img[hidden] { display: none !important; }
+.rp-cover-unavailable { padding: 1rem; color: #bac5d6; text-align: center; }

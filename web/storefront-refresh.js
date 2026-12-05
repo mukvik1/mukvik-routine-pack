@@ -37,20 +37,21 @@
     box.dataset.rpAuthReady='';
   }
 
-  if (window.parent === window) {
-    const snow = document.createElement('div');
-    snow.className = 'rp-snow';
-    snow.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 54; i++) {
-      const flake = document.createElement('i');
-      flake.style.cssText = '--x:' + Math.random() * 100 + '%;--size:' + (2 + Math.random() * 3.5) + 'px;--time:' + (11 + Math.random() * 16) + 's;--delay:-' + Math.random() * 27 + 's;--drift:' + (Math.random() * 80 - 40) + 'px';
-      snow.append(flake);
-    }
-    document.body.append(snow);
-    document.addEventListener('visibilitychange', () => snow.hidden = document.hidden);
+  const mainContent = document.querySelector('main');
+  if (mainContent) {
+    mainContent.id ||= 'main-content';
+    mainContent.tabIndex = -1;
+    const skip = document.createElement('a');
+    skip.className = 'rp-skip-link';
+    skip.href = '#' + mainContent.id;
+    skip.dataset.i18n = 'Skip to content';
+    skip.textContent = 'Skip to content';
+    skip.addEventListener('click', () => mainContent.focus({ preventScroll: true }));
+    document.body.prepend(skip);
   }
 
-  function plan(home) {
+  function plan(home, detail = false) {
+    const heading = home || detail ? 'h2' : 'h1';
     const offer = (tier, name, price, description) =>
       '<div class="rp-plan-offer rp-offer-' + tier + '" hidden data-plan-tier="' + tier + '"><p class="rp-plan-name">' + name + '</p><span class="rp-plan-edition">' + (tier==='pro'?'FULL LIBRARY':'ESSENTIALS') + '</span>' +
       '<p class="rp-plan-price">$' + price + ' <small>/ month</small></p><p class="rp-plan-rate-note">Same price on renewal.</p><p>' + description + '</p>' +
@@ -62,7 +63,7 @@
       '<ul class="rp-plan-features"><li>' + tierCounts.free + ' free routines</li><li>Video previews</li><li>Downloads without an account</li></ul>' +
       '<a class="store-button" href="/routines/#free-routines">Browse free routines</a></div>';
     return '<section class="rp-plan rp-plan-tiers' + (home ? ' rp-plan-home' : '') + '" id="standard-plan" aria-labelledby="rp-plan-title">' +
-      '<div class="rp-plan-copy"><p class="rp-plan-kicker">THE ROUTINE LIBRARY</p><h2 id="rp-plan-title">Choose your plan.</h2>' +
+      '<div class="rp-plan-copy"><p class="rp-plan-kicker">THE ROUTINE LIBRARY</p><' + heading + ' id="rp-plan-title" data-i18n="Choose your plan.">Choose your plan.</' + heading + '>' +
       '<p>Preview the routines and choose the downloads you want.</p></div>' +
       offer('standard','Pro',15,'The essentials for your next set.') +
       offer('pro','Ultra',25,'The full library, including Ultra exclusives.') + free + '</section>';
@@ -145,7 +146,7 @@
     ];
     const logos = () => brands.map(([name, file]) => '<img src="/assets/software/' + file + '" alt="' + name + '" loading="eager" decoding="async">').join('');
     const softwareAnchor=hero.querySelector('.rp-featured-routine')||hero.querySelector('.rp-hero-copy');
-    softwareAnchor?.insertAdjacentHTML('afterend', '<section class="rp-software" aria-label="DJ software: rekordbox, Serato, VirtualDJ, Traktor and djay by Algoriddim"><div class="rp-ticker"><div class="rp-logo-group">' + logos() + '</div><div class="rp-logo-group" aria-hidden="true">' + logos() + '</div></div></section>');
+    softwareAnchor?.insertAdjacentHTML('afterend', '<section class="rp-software" aria-label="DJ software: rekordbox, Serato, VirtualDJ, Traktor and djay by Algoriddim"><div class="rp-ticker"><div class="rp-logo-group">' + logos() + '</div></div></section>');
     document.querySelector('main.rp-home')?.insertAdjacentHTML('beforeend', '<section class="rp-author"><img src="/assets/mukvik-live.jpg" width="1280" height="851" alt="Mukvik performing a DJ set in a club" loading="lazy" decoding="async"><div><p>BEHIND THE ROUTINES</p><h2>Meet Mukvik.</h2><p>I’m Mukvik, an open-format DJ and producer from Kyiv. I build routines around wordplay, tone play and transitions across hip-hop, R&amp;B, pop and club music.</p><a href="/about/">More about Mukvik →</a></div></section>');
   }
 
@@ -462,7 +463,7 @@
         addRoutineActions(section,slug,tier==='free');
         addRoutinePager(section);
       }
-      main?.insertAdjacentHTML('beforeend',plan(false));
+      main?.insertAdjacentHTML('beforeend',plan(false,true));
     }
   }
 
@@ -486,6 +487,21 @@
       media.className='rp-card-media';image.before(media);media.append(image);
     }
   }
+  const visibleCovers = [...document.querySelectorAll('.individual-grid > article:not([hidden]) .rp-card-media > img')];
+  for (const image of visibleCovers.slice(0, 3)) image.loading = 'eager';
+  for (const image of document.querySelectorAll('.individual-grid .rp-card-media > img')) {
+    const handleUnavailable = () => {
+      const fallback = document.createElement('span');
+      fallback.className = 'rp-cover-unavailable';
+      fallback.dataset.i18n = 'Preview unavailable';
+      fallback.textContent = window.RP_I18N?.t('Preview unavailable') || 'Preview unavailable';
+      image.hidden = true;
+      image.after(fallback);
+      image.addEventListener('load', () => { image.hidden = false; fallback.remove(); }, { once:true });
+    };
+    if (image.complete && !image.naturalWidth) handleUnavailable();
+    else image.addEventListener('error', handleUnavailable, { once:true });
+  }
   const detailVideo=document.querySelector('.routine-detail-panel video');
   const detailTier=tierFor(document.querySelector('[data-routine-download]')?.dataset.routineDownload);
   if(detailVideo&&!detailVideo.closest('[data-page="free"]')&&
@@ -500,7 +516,7 @@
     ['.rp-price-link','Price'],['.rp-get-started','Get Started'],['.rp-routine-intro h1','Individual Routines'],
     ['.routine-detail-link','OPEN ROUTINE'],['.routine-detail-panel > p a','ROUTINES']
   ])for(const node of document.querySelectorAll(selector))localize(node,key);
-  for(const node of document.querySelectorAll('.rp-plan-kicker,.rp-plan-edition,.rp-plan-price small,.rp-plan-rate-note,.rp-plan-offer > p:not(.rp-plan-name,.rp-plan-price),.rp-plan-features li,.rp-plan-pending,.rp-offer-free a,.rp-pager-direction,.rp-author h2,.rp-author p,.rp-author a'))localize(node);
+  for(const node of document.querySelectorAll('.rp-plan-copy>p,.rp-plan-kicker,.rp-plan-edition,.rp-plan-price small,.rp-plan-rate-note,.rp-plan-offer > p:not(.rp-plan-name,.rp-plan-price),.rp-plan-features li,.rp-plan-pending,.rp-offer-free a,.rp-pager-direction,.rp-author h2,.rp-author p,.rp-author a'))localize(node);
   for(const node of document.querySelectorAll('.rp-video-unlock')){
     const text=document.createElement('span');
     text.textContent=node.firstChild.textContent;node.firstChild.replaceWith(text);

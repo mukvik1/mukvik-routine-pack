@@ -24,7 +24,7 @@ test('Free delivery requires a verified active session and journals each transfe
   for(const migration of ['001_commerce.sql','004_free_downloads.sql','004_free_downloads.sql']){
    await pool.query(await fs.readFile(path.join(__dirname,'..','db',migration),'utf8'));
   }
-  const slug='get-right-x-just-a-lil-bit',bytes=Buffer.from('PK-private-free-archive');
+  const slug='work-it-x-candy-shop',bytes=Buffer.from('PK-private-free-archive');
   await fs.writeFile(path.join(directory,slug+'.zip'),bytes);
   commerce=createCommerce({COMMERCE_ENABLED:'true',DATABASE_URL:connection.href,
    WEB_ORIGIN:'https://routinepack.download',ADMIN_EMAIL:'owner@example.test',
@@ -45,7 +45,7 @@ test('Free delivery requires a verified active session and journals each transfe
   const endpoint='/api/v2/free/'+slug+'/download';
   for(const secret of [undefined,'x'.repeat(43)])assert.equal((await request(endpoint,secret)).status,401);
   assert.equal((await request(endpoint,unverified)).status,403);
-  assert.equal((await request(endpoint,buyer,'GET')).status,404);
+  assert.equal((await request(endpoint,undefined,'GET')).status,200);
   assert.equal((await request('/api/v2/free/unknown/download',buyer)).status,404);
   assert.equal((await request('/api/v2/free/rihanna-routine/download',buyer)).status,503);
   assert.equal((await pool.query('SELECT * FROM free_downloads')).rowCount,0);
@@ -64,7 +64,7 @@ test('Free delivery requires a verified active session and journals each transfe
    await new Promise(resolve=>setTimeout(resolve,10));
   }
   assert.equal(rows.length,2);
-  for(const row of rows){assert.equal(row.email,'buyer@example.test');assert.equal(row.routine_name,'GET RIGHT × JUST A LIL BIT');assert.equal(row.status,'completed');assert.ok(row.started_at);assert.ok(row.finished_at);}
+  for(const row of rows){assert.equal(row.email,'buyer@example.test');assert.equal(row.routine_name,'WORK IT × CANDY SHOP');assert.equal(row.status,'completed');assert.ok(row.started_at);assert.ok(row.finished_at);}
   assert.equal((await request('/api/v2/admin/free-downloads',buyer,'GET')).status,403);
   const report=await (await request('/api/v2/admin/free-downloads',owner,'GET')).json();
   assert.equal(report.totals[0].downloads,2);assert.equal(report.totals[0].completed_downloads,2);

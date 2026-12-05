@@ -63,10 +63,13 @@ async function download(relativePath) {
     for(const [key,values] of Object.entries(european)){
       for(const [i,locale] of ['ja','nl','pl'].entries())(messages[locale]??={})[key]=values[i];
     }
+    for (const [locale, [skip, unavailable]] of Object.entries(require('./config/storefront-accessibility.json'))) {
+      Object.assign(messages[locale] ??= {}, {'Skip to content':skip,'Preview unavailable':unavailable});
+    }
     bytes=Buffer.from(JSON.stringify(messages));
   }
   if(relativePath.endsWith('.html')){
-    bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/i18n\.js(?:\?[^"]*)?"/g,'src="/i18n.js?v=18"'));
+    bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/i18n\.js(?:\?[^"]*)?"/g,'src="/i18n.js?v=19"'));
   }
   if (relativePath === 'index.html') {
     const html = bytes.toString('utf8');
@@ -104,7 +107,7 @@ async function download(relativePath) {
     ));
   }
   if (relativePath.endsWith('.html')) {
-    bytes = Buffer.from(bytes.toString('utf8').replace(/src="\/store-account\.js(?:\?[^"]*)?"/g,'src="/store-account.js?v=ultra-upgrade-usd"'));
+    bytes = Buffer.from(bytes.toString('utf8').replace(/src="\/store-account\.js(?:\?[^"]*)?"/g,'src="/store-account.js?v=20261205-storefront"'));
   }
   if(relativePath.endsWith('.html')){
     bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/video-background\.js(?:\?[^"]*)?"/g,'src="/video-background.js?v=20261024-routine-cards"'));
@@ -226,11 +229,11 @@ document.querySelectorAll('[data-cookie-settings]')`);
     html=html.replace(/(<video\b[^>]*\bpreload=")metadata(")/g,'$1none$2');
     if (/^(packs|routines|free|about|legal)\//.test(relativePath)) {
       if (!html.includes('href="/video-background.css')) html=html.replace('</head>','<link rel="stylesheet" href="/video-background.css?v=20261024-persistent-background"></head>');
-      if (!html.includes('src="/video-background.js')) html=html.replace('</body>','<script src="/video-background.js?v=20261118-legal-nav" defer></script></body>');
+      if (!html.includes('src="/video-background.js')) html=html.replace('</body>','<script src="/video-background.js?v=20261205-storefront" defer></script></body>');
     }
-    html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261118-legal-nav');
+    html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261205-storefront');
     if(relativePath==='packs/index.html')html=html.replace('<strong>$49</strong>','<del data-pack-list-price hidden>$49</del><strong data-pack-current-price>$49</strong>');
-    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=54"><script defer src="/storefront-refresh.js?v=52"></script></head>');
+    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=55"><script defer src="/storefront-refresh.js?v=53"></script></head>');
     bytes=Buffer.from(html);
   }
 
@@ -340,21 +343,45 @@ async function refreshPromotionalPosters() {
   }
 }
 
+async function updateSearchMetadata() {
+  const pages = [
+    ['', 'Routine Pack by MUKVIK | DJ routines and video lessons', 'Explore DJ routines by MUKVIK, watch video lessons and download tracks for your next set.'],
+    ['routines/', 'DJ Routine Library | Routine Pack', 'Browse Free, Pro and Ultra DJ routines. Watch previews and find tracks for your next set.'],
+    ['price/', 'Free, Pro and Ultra Plans | Routine Pack', 'Compare Routine Pack memberships and find the right plan for DJ video lessons and track downloads.'],
+    ['about/', 'About MUKVIK | Routine Pack', 'Meet MUKVIK and explore the DJ routines, video lessons and audio downloads behind Routine Pack.']
+  ];
+  for (const [route, title, description] of pages) {
+    const filename = path.join(__dirname, 'web', route, 'index.html');
+    const url = 'https://routinepack.download/' + route;
+    const image = 'https://routinepack.download/assets/dj-tools-logo.webp';
+    const metadata = [
+      ['name','description',description], ['property','og:title',title],
+      ['property','og:description',description], ['property','og:type','website'],
+      ['property','og:url',url], ['property','og:image',image], ['name','twitter:card','summary']
+    ].map(([attribute,name,content])=>'<meta '+attribute+'="'+name+'" content="'+content+'">').join('\n');
+    const html = (await fs.readFile(filename,'utf8'))
+      .replace(/<title\b[^>]*>[^<]*<\/title>/i, '<title>'+title+'</title>')
+      .replace(/<meta\b[^>]*(?:name|property)="(?:description|og:[^"]+|twitter:card)"[^>]*>\s*/gi,'')
+      .replace('</head>',metadata+'\n</head>');
+    await fs.writeFile(filename,html);
+  }
+}
+
 async function updatePricePage() {
   const homepage=await fs.readFile(path.join(__dirname,'web','index.html'),'utf8');
   const filename=path.join(__dirname,'web','price','index.html');
   let html=await fs.readFile(filename,'utf8');
-  html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=54')
-    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=52')
-    .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261118-legal-nav')
-    .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=18')
-    .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=ultra-upgrade-usd');
+  html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=55')
+    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=53')
+    .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261205-storefront')
+    .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=19')
+    .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261205-storefront');
   const consent=['cookie-consent','privacy'].map(id=>homepage.match(new RegExp('<(aside|dialog)\\b[^>]*id="'+id+'"[^>]*>[\\s\\S]*?</(?:aside|dialog)>'))?.[0]||'').join('');
   if(!html.includes('id="cookie-consent"'))html=html.replace('<script defer src="/i18n.js',consent+'<script defer src="/i18n.js');
   await fs.writeFile(filename,html);
 }
 
-(async()=>{let next=0;await Promise.all([importHomePerformance(path.join(__dirname,"web","assets","videos")), ...Array.from({length:6},async()=>{while(next<files.length){const file=files[next++];await download(file);}})]);await refreshPromotionalPosters();await updatePricePage();await require('./scripts/download-drive-preview').downloadDrivePreview(process.env,{save:async(name,bytes)=>{const destination=path.join(__dirname,'web','assets','videos',name);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.writeFile(destination,bytes);console.log('Downloaded public preview asset: '+name);}});await require('./scripts/import-free-routines').importFreeRoutines(process.env);await require('./scripts/import-call-me-maybe').importCallMeMaybe(process.env);await require('./scripts/import-free-pack-previews').importFreePackPreviews(process.env);await require('./scripts/sanitize-routine-archives').sanitizeRoutineArchives();await require('./scripts/import-routine-media').importRoutineMedia(process.env);await require('./scripts/remove-legacy-storefront').cleanStorefrontPages(path.join(__dirname,'web'));})().catch((error) => {
+(async()=>{let next=0;await Promise.all([importHomePerformance(path.join(__dirname,"web","assets","videos")), ...Array.from({length:6},async()=>{while(next<files.length){const file=files[next++];await download(file);}})]);await refreshPromotionalPosters();await updatePricePage();await require('./scripts/download-drive-preview').downloadDrivePreview(process.env,{save:async(name,bytes)=>{const destination=path.join(__dirname,'web','assets','videos',name);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.writeFile(destination,bytes);console.log('Downloaded public preview asset: '+name);}});await require('./scripts/import-free-routines').importFreeRoutines(process.env);await require('./scripts/import-call-me-maybe').importCallMeMaybe(process.env);await require('./scripts/import-free-pack-previews').importFreePackPreviews(process.env);await require('./scripts/sanitize-routine-archives').sanitizeRoutineArchives();await require('./scripts/import-routine-media').importRoutineMedia(process.env);await require('./scripts/remove-legacy-storefront').cleanStorefrontPages(path.join(__dirname,'web'));await updateSearchMetadata();})().catch((error) => {
   console.error(error.message);
   process.exit(1);
 });

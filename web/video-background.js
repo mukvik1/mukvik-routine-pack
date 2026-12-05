@@ -19,11 +19,17 @@
  resize();window.addEventListener('resize',resize,{passive:true});
  if('ResizeObserver'in window){const observer=new ResizeObserver(resize);[document.querySelector('.site-header'),hero,heading].filter(Boolean).forEach(x=>observer.observe(x));}
  document.fonts?.ready.then(resize);
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');let visible=true;
- const sync=()=>{if(reduced.matches||navigator.connection?.saveData||document.hidden||!visible){video.pause();return;}video.muted=true;if(!video.getAttribute('src'))video.src=video.dataset.backgroundSrc;video.play().catch(()=>{});};
- document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const connection=navigator.connection;
+ let visible=true,ready=false;
+ const sync=()=>{if(!ready||reduced.matches||connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType)||document.hidden||!visible){video.pause();return;}video.muted=true;if(!video.getAttribute('src'))video.src=video.dataset.backgroundSrc;video.play().catch(()=>{});};
+ document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);connection?.addEventListener('change',sync);
  if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();});observer.observe(layer);}
- sync();
+ const allowPlayback=()=>{ready=true;sync();};
+ const schedulePlayback=()=>window.requestIdleCallback
+   ? window.requestIdleCallback(allowPlayback,{timeout:1500}) : setTimeout(allowPlayback,250);
+ if(document.readyState==='complete')schedulePlayback();
+ else window.addEventListener('load',schedulePlayback,{once:true});
  // Keep the video document alive while each page retains its own scripts and account flow.
  const initialURL=location.href,initialTitle=document.title;let frame=null,pending=null,initialScroll=0;
  const allowed=url=>url.origin===location.origin && /^\/(?:price|routines|free|about|legal\/(?:seller|privacy|terms|refunds|delivery))?\/?$/.test(url.pathname);
@@ -57,6 +63,7 @@
      previous?.remove();
      if(!fromHistory&&href!==location.href)history.pushState({rpPage:true},'',href);
      document.title=title||initialTitle;
+     if(!fromHistory)next.contentDocument?.querySelector('main')?.focus({preventScroll:true});
      sync();
    });
    next.src=url;
