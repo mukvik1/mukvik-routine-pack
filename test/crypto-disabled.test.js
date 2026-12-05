@@ -49,7 +49,7 @@ test('legacy invoice creation disabled; historical status routes remain',async()
   assert.equal(guestDownload.status,403);
  }finally{
   child.kill();
-  await new Promise(resolve=>child.once('exit',resolve));
+  if(child.exitCode===null&&child.signalCode===null)await new Promise(resolve=>child.once('exit',resolve));
  }
 });
 })(require,module);

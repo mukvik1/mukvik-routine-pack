@@ -443,7 +443,10 @@ function renderStandard(){
    if(image.dataset.previewPoster){image.src=image.dataset.previewPoster;delete image.dataset.previewPoster;}
    continue;
   }
-  if(image.dataset.previewPoster)continue;
+  // Catalogue covers already show the full-resolution frame, including on paid accounts.
+  if(image.dataset.previewPoster||image.getAttribute('src')?.startsWith('/assets/routine-covers/')){
+   setMediaLock(image,true);continue;
+  }
   ticketUrl(slug).then(url=>{
    if(playbackEpoch!==videoGeneration||!image.isConnected)return;
    image.dataset.previewPoster=image.getAttribute('src')||'';

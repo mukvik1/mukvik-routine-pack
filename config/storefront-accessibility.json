@@ -1,0 +1,17 @@
+{
+  "uk": ["Перейти до вмісту", "Попередній перегляд недоступний"],
+  "de": ["Zum Inhalt springen", "Vorschau nicht verfügbar"],
+  "es": ["Ir al contenido", "Vista previa no disponible"],
+  "th": ["ข้ามไปที่เนื้อหา", "ไม่สามารถดูตัวอย่างได้"],
+  "id": ["Lewati ke konten", "Pratinjau tidak tersedia"],
+  "ar": ["انتقل إلى المحتوى", "المعاينة غير متاحة"],
+  "hi": ["मुख्य सामग्री पर जाएँ", "पूर्वावलोकन उपलब्ध नहीं है"],
+  "it": ["Vai al contenuto", "Anteprima non disponibile"],
+  "pt-BR": ["Ir para o conteúdo", "Prévia indisponível"],
+  "ko": ["본문으로 건너뛰기", "미리보기 없음"],
+  "vi": ["Chuyển đến nội dung", "Không có bản xem trước"],
+  "zh-CN": ["跳转到正文", "暂无预览"],
+  "ja": ["本文へ移動", "プレビューは利用できません"],
+  "nl": ["Ga naar inhoud", "Voorbeeld niet beschikbaar"],
+  "pl": ["Przejdź do treści", "Podgląd niedostępny"]
+}

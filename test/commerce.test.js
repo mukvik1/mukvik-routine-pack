@@ -19,20 +19,22 @@ test('Gmail MIME encodes Ukrainian and refuses header injection',()=>{
 
 const testDatabase=process.env.TEST_DATABASE_URL||process.env.DATABASE_URL;
 if(!testDatabase){test.skip('PostgreSQL integration tests require TEST_DATABASE_URL',()=>{});}
-else test('email login, cart, manual approval and one-use private download',async()=>{
+else test('email login, subscription-only storefront, historical order approval and one-use private download',async()=>{
  const pool=new Pool({connectionString:testDatabase});
  const emails=[];
  const freeDirectory=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'free-download-test-'));
- fs.writeFileSync(require('node:path').join(freeDirectory,'get-right-x-just-a-lil-bit.zip'),Buffer.from('PK-free-audio'));
+ fs.writeFileSync(require('node:path').join(freeDirectory,'work-it-x-candy-shop.zip'),Buffer.from('PK-free-audio'));
  let commerce,server;
  try{
-  await pool.query(fs.readFileSync(require.resolve('../db/001_commerce.sql'),'utf8'));
+  for (const file of fs.readdirSync(require('node:path').join(__dirname,'../db')).filter(file=>file.endsWith('.sql')).sort()) {
+   await pool.query(fs.readFileSync(require('node:path').join(__dirname,'../db',file),'utf8'));
+  }
   const options={
    ...process.env,
    COMMERCE_ENABLED:'true',DATABASE_URL:testDatabase,WEB_ORIGIN:'https://routinepack.download',
    ADMIN_EMAIL:'owner@example.test',SMTP_HOST:'localhost',SMTP_USER:'orders@example.test',SMTP_PASSWORD:'test-only',SMTP_FROM:'orders@example.test',
    GOOGLE_SERVICE_ACCOUNT_JSON:JSON.stringify({client_email:'service@example.test',private_key:'fake-key'}),
-   COMMERCE_FILES_JSON:JSON.stringify({routine3:[{name:'Routine 03.zip',fileId:'privateFile12345'}],routine5:[{name:'Routine 05.zip',fileId:'privateFile56789'}]})
+   COMMERCE_FILES_JSON:JSON.stringify({routine3:[{name:'Routine 03.mp3',fileId:'privateFile12345'}],routine5:[{name:'Routine 05.mp3',fileId:'privateFile56789'}]})
   };
   commerce=createCommerce(options,{freeDownloadsRoot:freeDirectory,sendMail:async message=>emails.push(message),driveToken:async()=> 'test-drive-token',fetch:async()=>new Response(Buffer.from('private-original'),{headers:{'content-length':'16'}})});
   server=http.createServer(async(req,res)=>{await commerce.handle(req,res,new URL(req.url,'http://localhost'));});
@@ -53,34 +55,27 @@ else test('email login, cart, manual approval and one-use private download',asyn
   const buyer=await addSession('buyer-'+suffix+'@example.test');
   const other=await addSession('other-'+suffix+'@example.test');
   const admin=await addSession('owner@example.test');
-  assert.equal((await api('/api/v2/catalog')).data.products.length,7);
+  await pool.query('UPDATE customers SET email_verified_at=now() WHERE id=$1',[buyer.customer]);
+  const catalog=await api('/api/v2/catalog');
+  assert.equal(catalog.data.subscriptionOnly,true);
+  assert.deepEqual(catalog.data.products,[]);
   assert.equal((await api('/api/v2/me')).status,401);
-  const freePath='/api/v2/free/get-right-x-just-a-lil-bit/download';
+  const freePath='/api/v2/free/work-it-x-candy-shop/download';
   assert.equal((await api(freePath,'POST')).status,401);
   const freeDownload=await api(freePath,'POST',buyer.secret);
   assert.equal(freeDownload.status,200);assert.equal(freeDownload.data,'PK-free-audio');
   assert.equal((await api('/api/v2/free/not-a-free-product/download','POST',buyer.secret)).status,404);
   assert.equal((await api('/api/v2/admin/orders','GET',buyer.secret)).status,403);
-  assert.equal((await api('/api/v2/cart','PUT',buyer.secret,{productCodes:['routine3','nonexistent']})).status,400);
-  assert.equal((await api('/api/v2/cart','PUT',buyer.secret,{productCodes:['routine3','routine5','routine3'],priceCents:1})).status,200);
-  const cartActivity=await pool.query("SELECT payload FROM customer_activity WHERE customer_id=$1 AND kind='cart_updated'",[buyer.customer]);
-  assert.equal(cartActivity.rowCount,1);
-  assert.deepEqual(cartActivity.rows[0].payload.added.map(x=>x.code),['routine3','routine5']);
-  await Promise.all([api('/api/v2/cart','PUT',buyer.secret,{productCodes:['routine5','routine3']}),api('/api/v2/cart','PUT',buyer.secret,{productCodes:['routine3','routine5']})]);
-  assert.equal((await pool.query("SELECT count(*)::int AS n FROM customer_activity WHERE customer_id=$1",[buyer.customer])).rows[0].n,1);
-  assert.equal((await api('/api/v2/cart','PUT',buyer.secret,{productCodes:['routine3']})).status,200);
-  const removedItem=await pool.query("SELECT payload FROM customer_activity WHERE customer_id=$1 ORDER BY id DESC LIMIT 1",[buyer.customer]);
-  assert.deepEqual(removedItem.rows[0].payload.removed.map(x=>x.code),['routine5']);
-  assert.equal((await api('/api/v2/cart','PUT',buyer.secret,{productCodes:['routine3','routine5']})).status,200);
-  const idempotencyKey=crypto.randomUUID();
-  const created=await api('/api/v2/orders','POST',buyer.secret,{idempotencyKey,totalCents:1});
-  assert.equal(created.status,201);
-  const order=created.data.order;
-  assert.equal(order.total_cents,1100);
-  assert.equal(order.status,'awaiting_manual_review');
-  const repeated=await api('/api/v2/orders','POST',buyer.secret,{idempotencyKey});
-  assert.equal(repeated.status,200);
-  assert.equal(repeated.data.order.id,order.id);
+  assert.equal((await api('/api/v2/cart','PUT',buyer.secret,{productCodes:['routine3']})).status,410);
+  assert.equal((await api('/api/v2/orders','POST',buyer.secret,{idempotencyKey:crypto.randomUUID()})).status,410);
+  async function historicalOrder(items){
+   const id=crypto.randomUUID();
+   await pool.query("INSERT INTO orders(id,customer_id,idempotency_key,currency,total_cents) VALUES($1,$2,$3,'USD',$4)",
+    [id,buyer.customer,crypto.randomUUID(),items.length*500]);
+   for(const code of items)await pool.query('INSERT INTO order_items(order_id,product_code,name,price_cents) VALUES($1,$2,$2,500)',[id,code]);
+   return {id};
+  }
+  const order=await historicalOrder(['routine3','routine5']);
   const ticketPath='/api/v2/orders/'+order.id+'/files/routine3/0/ticket';
   assert.equal((await api(ticketPath,'POST',buyer.secret)).status,403);
   assert.equal((await api(ticketPath,'POST',other.secret)).status,403);
@@ -119,10 +114,7 @@ else test('email login, cart, manual approval and one-use private download',asyn
   const botServer=http.createServer(async(req,res)=>{await botCommerce.handle(req,res,new URL(req.url,'http://localhost'));});
   try{
    await new Promise(resolve=>botServer.listen(0,'127.0.0.1',resolve));
-   assert.equal((await api('/api/v2/cart','PUT',buyer.secret,{productCodes:['routine5']})).status,200);
-   const pending=await api('/api/v2/orders','POST',buyer.secret,{idempotencyKey:crypto.randomUUID()});
-   assert.equal(pending.status,201);
-   const botOrder=pending.data.order.id;
+   const {id:botOrder}=await historicalOrder(['routine5']);
    const botBase='http://127.0.0.1:'+botServer.address().port;
    const callback=async(updateId,userId,action)=>fetch(botBase+'/api/v2/telegram/webhook',{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Bot-Api-Secret-Token':telegramConfig.TELEGRAM_WEBHOOK_SECRET},body:JSON.stringify({update_id:updateId,callback_query:{id:'query-'+updateId,from:{id:userId},message:{chat:{id:userId}},data:action+':'+botOrder}})});
    assert.equal((await callback(100,999999999,'approve')).status,200);
@@ -176,7 +168,6 @@ else test('email login, cart, manual approval and one-use private download',asyn
   const delivered=activityMessages.filter(x=>x.text?.includes('Новый зарегистрированный покупатель'));
   assert.equal(delivered.length,1);
   assert.ok(delivered[0].text.includes(loginEmail));
-  assert.ok(activityMessages.some(x=>x.text?.includes('Добавлено: YEAH X LA VIDA ES UN CARNAVAL')));
   const beforeRetry=activityMessages.length;
   await activityBot.flushNotifications();
   assert.equal(activityMessages.length,beforeRetry);

@@ -16,6 +16,18 @@ const root = path.join(__dirname, 'web');
 const port = process.env.PORT || 3000;
 const origin = process.env.PUBLIC_ORIGIN || 'https://mukvik-routine-pack-production.up.railway.app';
 const storefrontOrigin = 'https://routinepack.download';
+const indexedPages = new Set([
+  '/', '/routines/', '/price/', '/about/', '/legal/privacy/', '/legal/terms/',
+  '/legal/refunds/', '/legal/delivery/', '/standard-terms.html',
+  ...[...namedRoutines.keys(),
+    'get-right-x-just-a-lil-bit','call-me-maybe-poker-face','tell-me-why-trust-me','calm-down-crazy-in-love'
+  ].map(slug => '/routines/' + slug + '/'),
+  ...['work-it-x-candy-shop','rihanna-routine',...require('./config/free-routines.json').map(routine => routine.slug)]
+    .map(slug => '/free/' + slug + '/')
+]);
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+  [...indexedPages].sort().map(page => '<url><loc>' + storefrontOrigin + page + '</loc></url>').join('') + '</urlset>\n';
 const apiOrigin = 'https://mukvik-routine-pack-production.up.railway.app';
 const apiKey = process.env.NOWPAYMENTS_API_KEY;const ipnSecret = process.env.NOWPAYMENTS_IPN_SECRET;
 const deliveryUrl = process.env.PRODUCT_DELIVERY_URL;const bundle4DeliveryUrl = process.env.ROUTINE_BUNDLE_DELIVERY_URL;
@@ -168,20 +180,39 @@ async function ipn(req, res) {
   json(res, 200, { ok: true });
 }
 
-function serveStatic(req, res, pathname) {
+function serveNotFound(req, res) {
+  const page = path.join(root, '404.html');
+  fs.readFile(page, (error, body) => {
+    if (error) return json(res,404,{error:'Not found'});
+    res.writeHead(404, {
+      'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
+      'X-Robots-Tag':'noindex','X-Content-Type-Options':'nosniff'
+    });
+    res.end(req.method==='HEAD' ? undefined : body);
+  });
+}
+
+function serveStatic(req, res, pathname, publicPath, privateView) {
   const relativePath = pathname === '/' ? 'index.html' : (pathname === '/account' || pathname === '/account/' ? 'account/index.html' : pathname.replace(/^\/+/, '')+(pathname.endsWith('/')?'index.html':''));
   const filePath = path.resolve(root, relativePath);
   if (!filePath.startsWith(`${root}${path.sep}`)) return json(res, 403, { error: 'Forbidden' });
   if (filePath.startsWith(path.join(root, 'downloads') + path.sep)) return json(res, 403, { error: 'Sign in to download free routines.' });
   fs.stat(filePath, (error, stat) => {
-    if (error || !stat.isFile()) return json(res, 404, { error: 'Not found' });
+    if (error || !stat.isFile()) {
+      if (path.extname(relativePath) === '.html') return serveNotFound(req,res);
+      return json(res, 404, { error: 'Not found' });
+    }
     const size = stat.size;
     const contentType = types[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
     const isHtml = contentType.startsWith('text/html');
     const compressible = size >= 1024 && /^(?:text\/|image\/svg\+xml)/.test(contentType);
     const etag = `W/"${size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
     const headers = { 'Accept-Ranges': 'bytes', 'Cache-Control': isHtml ? 'public, no-cache' : relativePath.startsWith('assets/') ? 'public, max-age=3600' : 'public, max-age=300', 'Content-Type': contentType, 'X-Content-Type-Options': 'nosniff', ETag: etag };
-    if (['legal/seller/index.html','merchant-config.json'].includes(path.relative(root,filePath))) {
+    if (isHtml && !privateView && indexedPages.has(publicPath)) {
+      headers.Link = '<' + storefrontOrigin + publicPath + '>; rel="canonical"';
+    }
+    if (privateView || ['account/index.html','routines/library-detail.html','legal/seller/index.html','merchant-config.json'].includes(relativePath) &&
+        !(relativePath==='routines/library-detail.html' && indexedPages.has(publicPath))) {
       headers['X-Robots-Tag'] = 'noindex';
       headers['Cache-Control'] = 'no-store';
     }
@@ -212,6 +243,7 @@ function serveStatic(req, res, pathname) {
 }
 
 http.createServer(async (req, res) => {
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   const requestOrigin = req.headers.origin;
   if (allowedOrigins.has(requestOrigin)) {
     res.setHeader('Access-Control-Allow-Origin', requestOrigin);
@@ -266,5 +298,18 @@ http.createServer(async (req, res) => {
     res.writeHead(301, { Location: '/routines/'+legacyRoutines.get(detail)+'/'+url.search, 'Cache-Control':'no-store' });
     return res.end();
   }
-  serveStatic(req, res, (namedRoutines.has(detail) || detail==='get-right-x-just-a-lil-bit') ? '/routines/library-detail.html' : pathname === '/price' ? '/price/' : pathname);
+  if (pathname === '/robots.txt' || pathname === '/sitemap.xml') {
+    const xml = pathname === '/sitemap.xml';
+    const body = xml ? sitemap : 'User-agent: *\nDisallow: /api/\nDisallow: /downloads/\nSitemap: ' + storefrontOrigin + '/sitemap.xml\n';
+    res.writeHead(200, {'Content-Type':xml?'application/xml; charset=utf-8':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'});
+    return res.end(req.method==='HEAD' ? undefined : body);
+  }
+  if (pathname === '/404.html') return serveNotFound(req,res);
+  const normalized = pathname.replace(/\/index\.html$/, '/');
+  const publicPath = indexedPages.has(normalized + '/') ? normalized + '/' : normalized;
+  const privateView = ['account','orderId','subscription','upgrade'].some(key=>url.searchParams.has(key));
+  if (!path.extname(pathname) && !pathname.endsWith('/') && !detail && !indexedPages.has(publicPath)) return serveNotFound(req,res);
+  const file = (namedRoutines.has(detail) || detail==='get-right-x-just-a-lil-bit') ? '/routines/library-detail.html' :
+    indexedPages.has(pathname+'/') ? pathname+'/' : pathname;
+  serveStatic(req,res,file,publicPath,privateView);
 }).listen(port, () => console.log(`MUKVIK Routine Pack running on ${port}`));
