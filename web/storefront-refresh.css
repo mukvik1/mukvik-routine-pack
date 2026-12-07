@@ -72,24 +72,6 @@ body[data-page="routines"] .rp-plan{margin-top:20px;margin-bottom:40px}
 .rp-plan-tiers>.rp-plan-copy{grid-column:1/-1;text-align:center}
 .rp-plan-tiers>.rp-plan-copy>p:last-child{margin-inline:auto}
 @media(max-width:860px){.rp-plan-tiers{grid-template-columns:minmax(0,1fr)}}
-/* Membership pricing: two distinct cards, with a quiet cobalt highlight for Pro. */
-.rp-plan.rp-plan-tiers{width:min(940px,calc(100% - 32px));padding:0;margin:clamp(38px,8vw,104px) auto;background:none;border:0;gap:clamp(14px,2vw,24px)}
-.rp-plan-tiers>.rp-plan-copy{margin-bottom:clamp(16px,3vw,36px)}
-.rp-plan-tiers>.rp-plan-copy h2{font-size:clamp(38px,7vw,82px);letter-spacing:-.045em;line-height:.96;margin:12px 0 16px}
-.rp-plan-tiers>.rp-plan-copy>p:last-child{color:#aeb9cc}
-.rp-plan-tiers .rp-plan-offer{position:relative;min-width:0;display:flex;flex-direction:column;padding:clamp(22px,2.6vw,32px);border-radius:24px;border:1px solid #343f56;background:linear-gradient(155deg,#1b2333,#101624 62%);box-shadow:0 18px 55px #03061162;overflow:hidden}
-.rp-plan-tiers .rp-offer-pro{border-color:#708dff;background:radial-gradient(ellipse at top right,#263c8d 0%,#18213d 40%,#111724 78%);box-shadow:0 14px 55px #10276855}
-.rp-plan .rp-plan-name{font-size:1.05rem;letter-spacing:.08em;text-transform:uppercase}
-.rp-plan-edition{font-size:.65rem;letter-spacing:.11em;font-weight:800;color:#a3b8ec;margin-top:6px}
-.rp-plan-tiers .rp-plan-price{font-size:clamp(48px,7vw,76px);letter-spacing:-.055em;margin:24px 0 10px}
-.rp-plan-price small{letter-spacing:0;color:#afbdd8}
-.rp-plan-tiers .rp-plan-rate-note{color:#b4bfd6;margin:0 0 14px}
-.rp-plan-tiers .rp-plan-features{border-color:#36425b;margin-top:16px;margin-bottom:20px}
-.rp-plan .rp-plan-features>li::before{background:#223e81;color:#dce7ff}
-.rp-plan .rp-standard-cta{margin-top:auto}
-.rp-plan .rp-standard-cta label{line-height:1.5;color:#bdc8dd}
-.rp-plan .rp-standard-cta a{color:#b1c5ff}
-.rp-plan .rp-standard-cta .store-button.primary{min-height:48px;border-radius:12px;margin-top:6px}
 .routine-detail-panel,.free-intro:has(>.rp-detail-controls){text-align:center}
 .routine-detail-panel>h1,.free-intro:has(>.rp-detail-controls)>h1{margin-inline:auto;text-align:center;text-wrap:balance}
 .routine-detail-panel>.routine-detail-video{margin-inline:auto;margin-bottom:0}
@@ -137,19 +119,6 @@ body[data-page="routines"] .rp-plan{margin-top:20px;margin-bottom:40px}
 
 .store-user-menu summary>.rp-member-name{display:inline-block;max-width:calc(100% - 64px);overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 
-/* Plan cards use a quiet, readable surface and a single action style. */
-.rp-plan.rp-plan-tiers{width:min(1040px,calc(100% - 32px))}
-.rp-plan-tiers .rp-plan-offer{color:#15223a;background:#f4f7fd;border:1px solid #b4c3df;border-radius:18px;box-shadow:0 14px 38px #04081445;text-align:left}
-.rp-plan-tiers .rp-offer-standard{border-color:#78a2ff}
-.rp-plan-tiers .rp-offer-pro{background:#eaf1ff;border-color:#78a2ff}
-.rp-plan-tiers .rp-plan-offer :is(.rp-plan-name,.rp-plan-price){color:#13213b}
-.rp-plan-tiers .rp-plan-offer :is(p,small,label,li,.rp-plan-pending){color:#304564}
-.rp-plan-tiers .rp-plan-offer :is(.rp-plan-edition,.rp-plan-rate-note,a){color:#244fa7}
-.rp-plan-tiers .rp-plan-features{border-color:#c7d4ec}
-.rp-plan-tiers .rp-plan-offer .store-button.primary{display:flex;width:100%;min-height:46px;align-items:center;justify-content:center;border-radius:999px;background:#2657ec;border-color:#2657ec;color:#fff;text-align:center}
-.rp-plan-tiers .rp-plan-offer>.store-button{margin-top:auto}
-.rp-plan-tiers .rp-plan-offer .store-button.primary:hover{background:#1b46cd;border-color:#1b46cd}
-.rp-plan-tiers .rp-plan-offer .store-button:focus-visible{outline:2px solid #244fa7;outline-offset:3px}
 #store-auth .store-dialog-head{align-items:center}
 #store-auth button.store-close{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;background:transparent;color:#fff;box-shadow:none;font:400 28px/1 Arial,sans-serif;border-radius:8px}
 #store-auth button.store-close:hover,#store-auth button.store-close:focus-visible{background:#26334d}

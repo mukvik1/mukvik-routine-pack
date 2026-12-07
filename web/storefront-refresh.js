@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   // Paint a display-only account summary before account and subscription requests.
+  document.body.classList.add('rp-premium');
   const headerKey='rp_account_header_v1';
   const sessionTag=token=>{
     let hash=2166136261;
@@ -37,6 +38,20 @@
     box.dataset.rpAuthReady='';
   }
 
+  if(!document.querySelector('link[href^="/storefront-design.css"]')){
+    const design=document.createElement('link');
+    design.rel='stylesheet';design.href='/storefront-design.css?v=1';
+    document.head.append(design);
+  }
+  for(const logo of document.querySelectorAll('.site-header .logo-wrap')){
+    const mark=document.createElement('span');mark.className='rp-wordmark';
+    mark.innerHTML='Routine Pack<small>by Mukvik</small>';logo.append(mark);
+  }
+  for(const footer of document.querySelectorAll('footer')){
+    const brand=document.createElement('a');brand.href='/';brand.className='rp-footer-brand';
+    brand.innerHTML='<span class="rp-wordmark">Routine Pack<small>by Mukvik</small></span>';
+    footer.prepend(brand);
+  }
   const mainContent = document.querySelector('main');
   if (mainContent) {
     mainContent.id ||= 'main-content';
@@ -137,6 +152,19 @@
   const hero = document.querySelector('.rp-home .rp-hero');
   if (hero) {
     const actions = hero.querySelector('.rp-actions');
+    const copy=hero.querySelector('.rp-hero-copy');
+    const headline=copy.querySelector('h1');
+    headline.textContent='Make every set your own.';
+    headline.dataset.i18n=headline.textContent;
+    const kicker=document.createElement('p');kicker.className='rp-editorial-kicker';kicker.textContent='DJ routines by Mukvik';kicker.dataset.i18n='DJ routines by Mukvik';
+    copy.prepend(kicker);
+    const lead=document.createElement('p');lead.className='rp-lead';
+    lead.textContent='Learn creative DJ routines with video lessons and downloadable audio.';
+    lead.dataset.i18n=lead.textContent;actions.before(lead);
+    const skills=document.createElement('ul');skills.className='rp-skills';
+    skills.innerHTML=['Tone Play','Wordplay','DJ Tricks','Creative Transitions'].map(skill=>'<li>'+skill+'</li>').join('');
+    actions.after(skills);
+
     document.querySelector('#lessons')?.remove();
     const preview=document.querySelector('.home-video-section');
     if(preview){
