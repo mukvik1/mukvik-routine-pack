@@ -2010,3 +2010,8 @@ html body.rp-premium .rp-hero-copy h1 {max-width:14ch!important;font-size:clamp(
   html body.rp-premium .site-header .logo-wrap>.rp-dj-brand{width:140px!important}
   html body.rp-premium .rp-hero-copy h1{font-size:clamp(42px,11vw,72px)!important}
 }
+
+html body.rp-premium input,
+html body.rp-premium textarea {
+  text-transform: none !important;
+}
