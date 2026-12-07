@@ -122,13 +122,17 @@
     links.before(group);group.append(label,links);
   }
   const socialIcons={
-    instagram:'◎',youtube:'▶',tiktok:'♪'
+    instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2"/>',
+    youtube:'<path d="M23 7a3 3 0 0 0-2-2c-2-.5-7-.5-9-.5S5 4.5 3 5a3 3 0 0 0-2 2 27 27 0 0 0 0 10 3 3 0 0 0 2 2c2 .5 7 .5 9 .5s7 0 9-.5a3 3 0 0 0 2-2 27 27 0 0 0 0-10Z"/><path d="m10 8 6 4-6 4Z" fill="#0d1018"/>',
+    tiktok:'<path d="M16.6 1h-3.7v14.7a3.1 3.1 0 1 1-2.7-3.1V8.9a6.8 6.8 0 1 0 6.4 6.8V8.2a9.2 9.2 0 0 0 5.4 1.7V6.2A5.5 5.5 0 0 1 16.6 1Z"/>'
   };
   for(const link of document.querySelectorAll('footer .social-links a')){
     const name=Object.keys(socialIcons).find(name=>link.href.includes(name));
     if(!name)continue;
-    const icon=document.createElement('span');icon.className='rp-social-icon';
-    icon.setAttribute('aria-hidden','true');icon.textContent=socialIcons[name];link.prepend(icon);
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.classList.add('rp-social-icon');icon.setAttribute('viewBox','0 0 24 24');
+    icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+    icon.innerHTML=socialIcons[name];link.prepend(icon);
   }
   const hero = document.querySelector('.rp-home .rp-hero');
   if (hero) {

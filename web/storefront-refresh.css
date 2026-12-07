@@ -490,10 +490,11 @@ main[tabindex="-1"]:focus { outline: none; }
 .rp-performance-tiles img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .rp-performance-modal{padding:12px;background:#101218;border:1px solid #49566c;border-radius:12px;max-width:calc(100vw - 24px);color:white}
 .rp-performance-modal::backdrop{background:#000c}
-.rp-performance-modal video{display:block;max-height:80dvh;max-width:100%;width:auto}
+.rp-performance-modal video{display:block;max-height:80dvh;max-width:100%;width:auto;margin-inline:auto;object-fit:contain}
 .rp-performance-modal button{display:block;margin-left:auto;background:none;color:white;border:0;font-size:28px;min-height:44px;min-width:44px;cursor:pointer}
 .rp-legal-group{text-align:center;width:100%}
 .rp-legal-group summary{display:block;cursor:pointer;list-style:none;padding:14px;color:#bec8d8}
 .rp-legal-group summary::-webkit-details-marker{display:none}
 .rp-legal-group .legal-links{justify-content:center}
-.rp-social-icon{display:inline-block;margin-right:6px;font-size:1.25em;vertical-align:middle}
+.social-links a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.rp-social-icon{display:block;flex:none;width:20px;height:20px;fill:currentColor}
