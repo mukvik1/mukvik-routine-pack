@@ -481,19 +481,25 @@ function renderStandard(){
 // The action is rendered with the player. Ask the server for the entitlement only on click.
 const pendingDownloads=new WeakSet();
 function showDownloadPlans(){
- const plans=document.getElementById('standard-plan');
- if(plans){plans.scrollIntoView({block:'start'});return;}
  window.top.location.assign('/price/#standard-plan');
 }
 document.addEventListener('click',async event=>{
  const link=event.target.closest?.('[data-routine-download]');
- if(!link||link.hasAttribute('data-free-routine-download')||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ if(!link||event.button!==0)return;
  event.preventDefault();
  if(pendingDownloads.has(link))return;
  const slug=link.dataset.routineDownload;
+ if(link.hasAttribute('data-free-routine-download')){
+  if(!token){openAuth('register');return;}
+  const file=el('a');
+  file.href='/api/v2/free/'+encodeURIComponent(slug)+'/download';
+  file.download=slug+'.zip';
+  document.body.append(file);file.click();file.remove();
+  return;
+ }
  const status=link.parentElement.querySelector('[data-routine-download-status]');
  const say=message=>{if(status)status.textContent=message;};
- if(!token){openAuth('register');return;}
+ if(!token){showDownloadPlans();return;}
  pendingDownloads.add(link);link.setAttribute('aria-busy','true');say('Checking download access…');
  try{
   const result=await api('/standard/routines/'+encodeURIComponent(slug)+'/ticket','POST',{});
@@ -513,8 +519,7 @@ document.addEventListener('click',async event=>{
  }catch(e){
   if(e.status===401||e.status===403){
    say('');
-   if(e.status===401)openAuth('login');
-   else if(e.status===403&&(slug==='routine-04'||slug==='routine-06'))say('Confirm your email to download this free routine.');
+   if(e.status===401)showDownloadPlans();
    else if(memberLevel()==='Ultra'||(memberLevel()==='Pro'&&!standardPlan?.proSlugs?.includes(slug)))say('Download access could not be verified. Please refresh and try again.');
    else showDownloadPlans();
   }else say(e.message);
