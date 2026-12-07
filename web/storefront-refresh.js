@@ -116,6 +116,20 @@
     if (slug) node.href = '/routines/' + ({'routine-01':'whos-that-girl-drop-it-like-its-hot','routine-02':'pyhu-shik-shak-shok','routine-03':'temperature-maad-city','routine-04':'shut-up-shut-up-and-let-me-go','routine-05':'axel-f-promiscuous','routine-06':'empire-state-of-mind'})[slug] + '/';
   });
 
+  for(const links of document.querySelectorAll('footer .legal-links')){
+    const group=document.createElement('details');group.className='rp-legal-group';
+    const label=document.createElement('summary');label.textContent='Legal';
+    links.before(group);group.append(label,links);
+  }
+  const socialIcons={
+    instagram:'◎',youtube:'▶',tiktok:'♪'
+  };
+  for(const link of document.querySelectorAll('footer .social-links a')){
+    const name=Object.keys(socialIcons).find(name=>link.href.includes(name));
+    if(!name)continue;
+    const icon=document.createElement('span');icon.className='rp-social-icon';
+    icon.setAttribute('aria-hidden','true');icon.textContent=socialIcons[name];link.prepend(icon);
+  }
   const hero = document.querySelector('.rp-home .rp-hero');
   if (hero) {
     const actions = hero.querySelector('.rp-actions');
@@ -123,11 +137,29 @@
     const preview=document.querySelector('.home-video-section');
     if(preview){
       preview.id='watch-routines';
-      const performances=document.createElement('details');
-      performances.className='rp-more-performances';
-      performances.innerHTML='<summary data-i18n="More performances">More performances</summary>';
+      const performances=document.createElement('section');
+      performances.className='rp-more-performances rp-performance-gallery';
+      performances.innerHTML='<h3 data-i18n="More performances">More performances</h3>';
       preview.before(performances);
-      performances.append(preview);
+      const gallery=document.createElement('div');gallery.className='rp-performance-tiles';
+      const modal=document.createElement('dialog');modal.className='rp-performance-modal';
+      const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close video');
+      const player=document.createElement('video');player.controls=true;player.playsInline=true;
+      modal.append(close,player);document.body.append(modal);
+      close.addEventListener('click',()=>modal.close());
+      modal.addEventListener('close',()=>{player.pause();player.removeAttribute('src');player.load();});
+      preview.querySelectorAll('[data-video]').forEach(choice=>{
+        const tile=document.createElement('button');tile.type='button';
+        tile.setAttribute('aria-label','Play performance '+choice.dataset.video);
+        tile.append(choice.querySelector('img').cloneNode(true));
+        tile.addEventListener('click',()=>{
+          player.poster=choice.dataset.videoPoster||'/assets/videos/poster-'+choice.dataset.video+'.jpg';
+          player.src=choice.dataset.videoSrc||'/assets/videos/video-'+choice.dataset.video+'.mp4';
+          modal.showModal();player.play().catch(()=>{});
+        });
+        gallery.append(tile);
+      });
+      performances.append(gallery);preview.remove();
       const featuredMedia='/assets/free-videos/work-it-x-candy-shop';
       hero.classList.add('rp-hero-featured');
       hero.insertAdjacentHTML('beforeend', `<section class="rp-featured-routine" aria-labelledby="rp-featured-title">
