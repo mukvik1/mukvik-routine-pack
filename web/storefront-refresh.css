@@ -394,6 +394,9 @@ body[data-page="routines"] .individual-grid .routine-includes{display:none}
 }
 @media (max-width:999px) {
   .rp-home .rp-hero.rp-hero-featured > .rp-software {order:3}
+  .rp-hero-featured .rp-featured-copy a {
+    justify-self:center;justify-content:center;text-align:center;
+  }
 }
 @media (max-width:680px) {
   .rp-home .rp-hero.rp-hero-featured > .rp-hero-copy h1 {
@@ -406,6 +409,20 @@ body[data-page="routines"] .individual-grid .routine-includes{display:none}
 }
 .rp-more-performances {width:min(1200px,100%);margin:0 auto 36px}
 .rp-more-performances summary {width:fit-content;padding-block:12px;cursor:pointer;color:#d2daea}
+@media (max-width:760px) {
+  .rp-more-performances > summary {margin-inline:auto;text-align:center}
+  .rp-more-performances #watch-routines {padding:12px}
+  .rp-more-performances #watch-routines .video-layout {
+    grid-template-columns:minmax(0,1fr);gap:16px;
+  }
+  .rp-more-performances #watch-routines .video-frame {
+    width:min(56vw,240px);max-width:100%;margin-inline:auto;
+  }
+  .rp-more-performances #watch-routines .video-selector {
+    width:min(100%,400px);margin-inline:auto;
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  }
+}
 .rp-catalog-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:min(1440px,100%);margin:0 auto 20px}
 .rp-catalog-search {flex:1 1 230px;min-width:0;max-width:420px}
 .rp-catalog-search input {box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border:1px solid #424b5c;border-radius:8px;background:#12161e;color:#f4f7ff;font:inherit}
