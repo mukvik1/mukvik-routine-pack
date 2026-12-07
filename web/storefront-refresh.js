@@ -44,6 +44,7 @@
     document.head.append(design);
   }
   for(const logo of document.querySelectorAll('.site-header .logo-wrap')){
+    if(logo.querySelector('.rp-wordmark'))continue;
     const mark=document.createElement('span');mark.className='rp-wordmark';
     mark.innerHTML='Routine Pack<small>by Mukvik</small>';logo.append(mark);
   }
@@ -156,9 +157,9 @@
     const headline=copy.querySelector('h1');
     headline.textContent='Make every set your own.';
     headline.dataset.i18n=headline.textContent;
-    const kicker=document.createElement('p');kicker.className='rp-editorial-kicker';kicker.textContent='DJ routines by Mukvik';kicker.dataset.i18n='DJ routines by Mukvik';
+    const kicker=copy.querySelector('.rp-editorial-kicker')||document.createElement('p');kicker.className='rp-editorial-kicker';kicker.textContent='DJ routines by Mukvik';kicker.dataset.i18n='DJ routines by Mukvik';
     copy.prepend(kicker);
-    const lead=document.createElement('p');lead.className='rp-lead';
+    const lead=copy.querySelector('.rp-lead')||document.createElement('p');lead.className='rp-lead';
     lead.textContent='Learn creative DJ routines with video lessons and downloadable audio.';
     lead.dataset.i18n=lead.textContent;actions.before(lead);
     const skills=document.createElement('ul');skills.className='rp-skills';

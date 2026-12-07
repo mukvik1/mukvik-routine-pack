@@ -396,6 +396,15 @@ async function applyDesignToPages(directory=path.join(__dirname,'web')){
       return '<body class="rp-premium"'+attributes+'>';
     });
     if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=1"></head>');
+    html=html.replace(/<meta name="theme-color" content="[^"]*">/g,'<meta name="theme-color" content="#111513">');
+    if(!html.includes('as="font" href="/assets/fonts/manrope.woff"')){
+      html=html.replace('</head>','<link rel="preload" as="font" href="/assets/fonts/manrope.woff" type="font/woff" crossorigin></head>');
+    }
+    html=html.replace(/(<a\b[^>]*class="logo-wrap"[^>]*>)(?!<span class="rp-wordmark")/g,'$1<span class="rp-wordmark">Routine Pack<small>by Mukvik</small></span>');
+    if(filename===path.join(__dirname,'web','index.html')){
+      html=html.replace(/(<div class="rp-hero-copy">)\s*<h1>[\s\S]*?<\/h1>/,
+        '$1<p class="rp-editorial-kicker" data-i18n="DJ routines by Mukvik">DJ routines by Mukvik</p><h1 data-i18n="Make every set your own.">Make every set your own.</h1><p class="rp-lead" data-i18n="Learn creative DJ routines with video lessons and downloadable audio.">Learn creative DJ routines with video lessons and downloadable audio.</p>');
+    }
     await fs.writeFile(filename,html);
   }
 }
