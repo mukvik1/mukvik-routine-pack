@@ -9,13 +9,13 @@
   --rp-paper: #f1f0e9;
   --rp-ink: var(--rp-paper);
   --rp-on-accent: #101312;
-  --rp-bg: #111513;
-  --rp-surface: #1b211e;
-  --rp-raised: #252d27;
-  --rp-muted: #b1bab3;
+  --rp-bg: #0c0f18;
+  --rp-surface: #151b26;
+  --rp-raised: #202a3a;
+  --rp-muted: #b5c1d4;
   --rp-line: #ffffff26;
-  --rp-accent: #c4dfb0;
-  --rp-accent-hover: #d9edcb;
+  --rp-accent: #6b9dff;
+  --rp-accent-hover: #88b0ff;
   --rp-radius: 18px;
   --rp-pill: 999px;
   --rp-font: Manrope, "Routine Inter", Arial, sans-serif;
@@ -37,7 +37,7 @@ html body {
   color: var(--rp-paper);
   font-size: 16px;
   line-height: 1.6;
-  text-transform: none;
+  text-transform: uppercase;
   letter-spacing: 0;
 }
 html
@@ -58,7 +58,7 @@ html
     li
   ) {
   font-family: var(--rp-font) !important;
-  text-transform: none !important;
+  text-transform: uppercase !important;
   letter-spacing: normal;
 }
 html body.rp-premium :is(h1, h2, h3, h4) {
@@ -130,7 +130,7 @@ html body.rp-premium .rp-wide-background {
   background-color: var(--rp-bg);
 }
 html body.rp-premium .rp-wide-background:after {
-  background: linear-gradient(180deg, #111513a0, #111513bd 58%, #111513);
+  background: linear-gradient(180deg, #080c1650, #0c0f1850 65%, #0c0f1899);
 }
 html.rp-embedded-page body {
   background: transparent !important;
@@ -150,7 +150,7 @@ html body.rp-premium .site-header {
   gap: 24px;
   border: 0;
   border-bottom: 1px solid var(--rp-line);
-  background: #11151370 !important;
+  background: #0c0f1870 !important;
   backdrop-filter: blur(18px);
 }
 html body.rp-premium .site-header .logo-wrap {
@@ -524,7 +524,7 @@ html body.rp-premium .rp-performance-tiles button:after {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #111513ba;
+  background: #0c0f18ba;
   color: var(--rp-paper);
   font-size: 10px;
 }
@@ -724,13 +724,13 @@ html
   line-height: 1.4;
   border-radius: var(--rp-pill);
   border: 1px solid #ffffff40;
-  background: #111513df;
+  background: #0c0f18df;
   color: var(--rp-paper);
   backdrop-filter: blur(12px);
 }
 html body.rp-premium .rp-routine-tier-standard {
-  --tier-bg: #c4dfb0;
-  --tier-edge: #c4dfb0;
+  --tier-bg: #6b9dff;
+  --tier-edge: #6b9dff;
   --tier-ink: #152315;
 }
 html body.rp-premium .rp-routine-tier-pro {
@@ -746,7 +746,7 @@ html body.rp-premium .rp-routine-tier-free {
 html body.rp-premium .rp-video-unlock {
   border-radius: var(--rp-pill);
   border: 1px solid var(--rp-line);
-  background: #111513e8;
+  background: #0c0f18e8;
   color: var(--rp-paper) !important;
   padding: 9px 14px;
   font-size: 11px;
@@ -789,8 +789,8 @@ html body.rp-premium .rp-plan-tiers .rp-plan-offer {
   text-align: start;
 }
 html body.rp-premium .rp-plan-tiers .rp-offer-pro {
-  background: #c4dfb0 !important;
-  border-color: #c4dfb0 !important;
+  background: #6b9dff !important;
+  border-color: #6b9dff !important;
   color: var(--rp-on-accent) !important;
 }
 html
@@ -829,7 +829,7 @@ html
     .rp-plan-rate-note,
     a
   ) {
-  color: #33442f;
+  color: #142b50;
 }
 html body.rp-premium .rp-plan-tiers .rp-plan-name {
   font-size: 22px;
@@ -873,7 +873,7 @@ html body.rp-premium .rp-plan .rp-offer-pro .rp-plan-features {
   border-color: #10131230;
 }
 html body.rp-premium .rp-plan .rp-offer-pro .rp-plan-features > li:before {
-  color: #33442f;
+  color: #142b50;
 }
 html body.rp-premium .rp-plan .rp-plan-offer .store-button.primary {
   background: var(--rp-paper) !important;
@@ -914,7 +914,7 @@ html
   ) {
   border-color: var(--rp-line);
   border-radius: var(--rp-radius);
-  background: #1b211ede;
+  background: #151b26de;
   color: var(--rp-paper);
   box-shadow: none;
 }
@@ -923,7 +923,7 @@ html
   main.routine-detail-main
   > .routine-detail-panel.rp-unified-detail {
   padding: clamp(24px, 4vw, 56px);
-  background: #1b211eeb;
+  background: #151b26eb;
   border: 1px solid var(--rp-line);
   border-radius: var(--rp-radius);
 }
@@ -1093,7 +1093,7 @@ html
   .store-dialog
   :is(article, .store-order, .store-item, .store-membership) {
   border-color: var(--rp-line);
-  background: #11151370;
+  background: #0c0f1870;
   border-radius: 12px;
   padding: 18px;
   color: var(--rp-paper);
@@ -1154,7 +1154,7 @@ html body.rp-premium footer {
   max-width: none;
   padding: 60px var(--rp-space) 35px !important;
   border-top: 1px solid var(--rp-line);
-  background: #11151380 !important;
+  background: #0c0f1880 !important;
   display: grid;
   justify-items: center;
   gap: 24px;
@@ -1677,7 +1677,7 @@ html body.rp-premium .rp-plan .rp-plan-offer[hidden] {
 }
 
 html body.rp-premium *:not(input):not(textarea) {
-  text-transform: none !important;
+  text-transform: uppercase !important;
 }
 html body.rp-premium :is(h1, h2, h3, h4) {
   color: var(--rp-paper);
@@ -1998,4 +1998,20 @@ html body.rp-premium .store-dialog select {
   background: var(--rp-bg);
   color: var(--rp-paper);
   font-size: 14px;
+}
+
+html body.rp-premium .site-header .logo-wrap>.rp-dj-brand {
+  display:block!important;width:160px!important;height:auto!important;max-width:100%!important;
+}
+html body.rp-premium footer>a:has(>.rp-dj-brand) {display:block!important}
+html body.rp-premium footer>a>.rp-dj-brand {display:block!important;width:145px!important;height:auto!important}
+html body.rp-premium .rp-hero-copy h1 {max-width:14ch!important;font-size:clamp(48px,5.8vw,84px)!important}
+@media(max-width:760px){
+  html body.rp-premium .site-header .logo-wrap>.rp-dj-brand{width:140px!important}
+  html body.rp-premium .rp-hero-copy h1{font-size:clamp(42px,11vw,72px)!important}
+}
+
+html body.rp-premium input,
+html body.rp-premium textarea {
+  text-transform: none !important;
 }
