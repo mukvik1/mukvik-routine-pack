@@ -40,7 +40,7 @@
 
   if(!document.querySelector('link[href^="/storefront-design.css"]')){
     const design=document.createElement('link');
-    design.rel='stylesheet';design.href='/storefront-design.css?v=1';
+    design.rel='stylesheet';design.href='/storefront-design.css?v=2';
     document.head.append(design);
   }
   for(const logo of document.querySelectorAll('.site-header .logo-wrap')){
