@@ -60,7 +60,7 @@
       '<div class="rp-plan-pending" role="status">Checking availability…</div></div>';
     const free = '<div class="rp-plan-offer rp-offer-free" hidden><p class="rp-plan-name">Free</p><span class="rp-plan-edition">FREE ROUTINES</span>' +
       '<p class="rp-plan-price">$0</p><p>Get started with the free routines.</p>' +
-      '<ul class="rp-plan-features"><li>' + tierCounts.free + ' free routines</li><li>Video previews</li><li>Downloads without an account</li></ul>' +
+      '<ul class="rp-plan-features"><li>' + tierCounts.free + ' free routines</li><li>Video previews</li><li>Downloads with a free account</li></ul>' +
       '<a class="store-button" href="/routines/#free-routines">Browse free routines</a></div>';
     return '<section class="rp-plan rp-plan-tiers' + (home ? ' rp-plan-home' : '') + '" id="standard-plan" aria-labelledby="rp-plan-title">' +
       '<div class="rp-plan-copy"><p class="rp-plan-kicker">THE ROUTINE LIBRARY</p><' + heading + ' id="rp-plan-title" data-i18n="Choose your plan.">Choose your plan.</' + heading + '>' +
@@ -138,7 +138,7 @@
         <video controls playsinline preload="none" poster="${featuredMedia}.jpg" src="${featuredMedia}.mp4" aria-labelledby="rp-featured-title"></video>
       </section>`);
     }
-    if(actions) actions.innerHTML='<a class="rp-get-started" href="/price/">Get Started</a>';
+    if(actions) actions.innerHTML='<a class="rp-get-started" href="/routines/">Get Started</a>';
     const brands = [
       ['rekordbox', 'rekordbox.svg'], ['Serato', 'serato.svg'],
       ['VirtualDJ', 'virtualdj-white.svg'], ['TRAKTOR', 'traktor.svg'],
@@ -258,11 +258,8 @@
       for(const event of ['pause','ended'])player.addEventListener(event,()=>{play.dataset.i18n='Play';play.textContent=window.RP_I18N?.t('Play')||'Play';});
       actions.append(play);
     }
-    const download=document.createElement(freeSlug?'a':'button');
-    if(freeSlug){
-      download.href='/api/v2/free/'+encodeURIComponent(slug)+'/download';
-      download.download=slug+'.zip';
-    }else download.type='button';
+    const download=document.createElement('button');
+    download.type='button';
     download.className='store-button primary';
     download.dataset.routineDownload=slug;
     if(freeSlug)download.dataset.freeRoutineDownload='';
@@ -327,7 +324,7 @@
       lead.textContent='Routine Pack is Mukvik’s library of DJ routines for practicing wordplay, tone play and transitions.';
       lead.dataset.i18n=lead.textContent;
     }
-    if(grid)grid.innerHTML='<article><h2 data-i18n="FREE">Free</h2><p data-i18n="Watch previews and download Free routines without an account.">Watch previews and download Free routines without an account.</p></article>'+
+    if(grid)grid.innerHTML='<article><h2 data-i18n="FREE">Free</h2><p data-i18n="Watch previews and create a free account to download Free routines.">Watch previews and create a free account to download Free routines.</p></article>'+
       '<article><h2>Pro</h2><p data-i18n="Unlock Pro routines with audio downloads and full videos where available.">Unlock Pro routines with audio downloads and full videos where available.</p></article>'+
       '<article><h2>Ultra</h2><p data-i18n="Get the full library, including Ultra exclusives.">Get the full library, including Ultra exclusives.</p></article>';
   }
