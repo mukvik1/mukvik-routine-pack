@@ -40,7 +40,7 @@
 
   if(!document.querySelector('link[href^="/storefront-design.css"]')){
     const design=document.createElement('link');
-    design.rel='stylesheet';design.href='/storefront-design.css?v=3';
+    design.rel='stylesheet';design.href='/storefront-design.css?v=4';
     document.head.append(design);
   }
   document.querySelectorAll('.rp-wordmark,.rp-footer-brand').forEach(mark=>mark.remove());
@@ -94,6 +94,15 @@
     nav.classList.add('rp-main-menu');
     const header=nav.closest('.site-header');
     const menu=header.querySelector('[data-menu]');
+    const accountActions=header.querySelector('.store-header-actions');
+    const compact=matchMedia('(max-width:760px)');
+    const placeAccount=()=>{
+      if(!accountActions)return;
+      if(compact.matches)nav.append(accountActions);
+      else header.append(accountActions);
+    };
+    placeAccount();compact.addEventListener('change',placeAccount);
+
     const normalize=path=>path.replace(/\/$/,'')||'/';
     for(const link of nav.querySelectorAll('a[href]')){
       const path=normalize(new URL(link.href).pathname);
@@ -130,6 +139,7 @@
   });
 
   for(const links of document.querySelectorAll('footer .legal-links')){
+    if(location.pathname!=='/'){links.remove();continue;}
     const group=document.createElement('details');group.className='rp-legal-group';
     const label=document.createElement('summary');label.textContent='Legal';
     links.before(group);group.append(label,links);
@@ -154,8 +164,7 @@
     const headline=copy.querySelector('h1');
     delete headline.dataset.i18n;
     headline.innerHTML='<span data-i18n="Watch.">WATCH.</span><br><span data-i18n="Practice.">PRACTICE.</span><br><span data-i18n="Perform.">PERFORM.</span>';
-    const kicker=copy.querySelector('.rp-editorial-kicker')||document.createElement('p');kicker.className='rp-editorial-kicker';kicker.textContent='DJ routines by Mukvik';kicker.dataset.i18n='DJ routines by Mukvik';
-    copy.prepend(kicker);
+    copy.querySelector('.rp-editorial-kicker')?.remove();
     const lead=copy.querySelector('.rp-lead')||document.createElement('p');lead.className='rp-lead';
     lead.textContent='Learn creative DJ routines with video lessons and downloadable audio.';
     lead.dataset.i18n=lead.textContent;actions.before(lead);
@@ -209,7 +218,7 @@
     const logos = () => brands.map(([name, file]) => '<img src="/assets/software/' + file + '" alt="' + name + '" loading="eager" decoding="async">').join('');
     const softwareAnchor=hero.querySelector('.rp-featured-routine')||hero.querySelector('.rp-hero-copy');
     softwareAnchor?.insertAdjacentHTML('afterend', '<section class="rp-software" aria-label="DJ software: rekordbox, Serato, VirtualDJ, Traktor and djay by Algoriddim"><div class="rp-ticker"><div class="rp-logo-group">' + logos() + '</div></div></section>');
-    document.querySelector('main.rp-home')?.insertAdjacentHTML('beforeend', '<section class="rp-author"><img src="/assets/mukvik-live.jpg" width="1280" height="851" alt="Mukvik performing a DJ set in a club" loading="lazy" decoding="async"><div><p>BEHIND THE ROUTINES</p><h2>Meet Mukvik.</h2><p>I’m Mukvik, an open-format DJ and producer from Kyiv. I build routines around wordplay, tone play and transitions across hip-hop, R&amp;B, pop and club music.</p><a href="/about/">More about Mukvik →</a></div></section>');
+    document.querySelector('main.rp-home')?.insertAdjacentHTML('beforeend', '<section class="rp-author"><img src="/assets/mukvik-live.jpg" width="1280" height="851" alt="Mukvik performing a DJ set in a club" loading="lazy" decoding="async"><div><p>BEHIND THE ROUTINES</p><p>I’m Mukvik, an open-format DJ and producer from Kyiv. I build routines around wordplay, tone play and transitions across hip-hop, R&amp;B, pop and club music.</p><a href="/about/">More about Mukvik →</a></div></section>');
   }
 
   const packRoutines = [

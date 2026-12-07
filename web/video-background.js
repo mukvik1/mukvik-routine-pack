@@ -4,21 +4,29 @@
    document.body.classList.add('rp-video-wide','rp-video-pages');
    document.querySelectorAll('.rp-hero-background').forEach(v=>{v.pause();v.removeAttribute('src');v.remove();});
    document.addEventListener('click',event=>{const a=event.target.closest?.('a[href]');if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!a||a.target==='_blank'||a.matches('[download],[data-routine-download],[data-direct-download]'))return;const u=new URL(a.href,location.href);if(/^https?:$/.test(u.protocol)&&u.origin!==location.origin){event.preventDefault();window.top.location.assign(u.href);}else if(u.origin===location.origin&&u.pathname!==location.pathname&&!a.hasAttribute('data-direct-download')){event.preventDefault();event.stopImmediatePropagation();window.parent.RPBackgroundNavigate(u.href);}},true);
+   const updateBlur=()=>{if(!window.frameElement?.classList.contains('rp-frame-pending'))window.parent.RPBackgroundScroll?.(window.scrollY);};
+   window.addEventListener('scroll',updateBlur,{passive:true});
+   window.addEventListener('pageshow',updateBlur);
+   updateBlur();
    return;
  }
- const home=!!document.querySelector('.rp-home');
- if(!home&&!/^\/(price|routines|free|about|legal)(\/|$)/.test(location.pathname))return;
  let video=document.querySelector('.rp-hero-background');
  if(!video){video=document.createElement('video');video.className='rp-hero-background';video.muted=true;video.loop=true;video.autoplay=true;video.playsInline=true;video.preload='none';video.poster='/assets/videos/poster-1.jpg';video.dataset.backgroundSrc='/assets/videos/hero-background.mp4';video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');video.tabIndex=-1;}
- const heading=document.querySelector('.rp-software');
- const hero=document.querySelector('.rp-hero');
-
- const layer=document.createElement('div');layer.className='rp-wide-background';layer.setAttribute('aria-hidden','true');
- document.body.classList.add('rp-video-wide');if(!home)document.body.classList.add('rp-video-pages');document.body.prepend(layer);layer.append(video);
- const resize=()=>{if(!home)return;const end=heading||hero;layer.style.height=Math.ceil(end.getBoundingClientRect().bottom+window.scrollY+40)+'px';};
- resize();window.addEventListener('resize',resize,{passive:true});
- if('ResizeObserver'in window){const observer=new ResizeObserver(resize);[document.querySelector('.site-header'),hero,heading].filter(Boolean).forEach(x=>observer.observe(x));}
- document.fonts?.ready.then(resize);
+ const layer=document.querySelector('body>.rp-wide-background')||document.createElement('div');layer.className='rp-wide-background';layer.setAttribute('aria-hidden','true');
+ document.body.classList.add('rp-video-wide','rp-video-pages');document.body.prepend(layer);layer.append(video);
+ let blurFrame;
+ window.RPBackgroundScroll=position=>{
+   cancelAnimationFrame(blurFrame);
+   blurFrame=requestAnimationFrame(()=>{
+     const blur=Math.min(12,Math.max(0,position)/45);
+     video.style.filter='blur('+blur.toFixed(2)+'px)';
+   });
+ };
+ const updateBlur=()=>{if(!document.body.classList.contains('rp-navigation-shell'))window.RPBackgroundScroll(window.scrollY);};
+ window.addEventListener('scroll',updateBlur,{passive:true});
+ window.addEventListener('pageshow',updateBlur);
+ const resize=updateBlur;
+ updateBlur();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const connection=navigator.connection;
  let visible=true,ready=false;
@@ -26,13 +34,10 @@
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);connection?.addEventListener('change',sync);
  if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();});observer.observe(layer);}
  const allowPlayback=()=>{ready=true;sync();};
- const schedulePlayback=()=>window.requestIdleCallback
-   ? window.requestIdleCallback(allowPlayback,{timeout:1500}) : setTimeout(allowPlayback,250);
- if(document.readyState==='complete')schedulePlayback();
- else window.addEventListener('load',schedulePlayback,{once:true});
+ allowPlayback();
  // Keep the video document alive while each page retains its own scripts and account flow.
  const initialURL=location.href,initialTitle=document.title;let frame=null,pending=null,initialScroll=0;
- const allowed=url=>url.origin===location.origin && /^\/(?:price|routines|free|about|legal\/(?:seller|privacy|terms|refunds|delivery))?\/?$/.test(url.pathname);
+ const allowed=url=>url.origin===location.origin && /^\/(?:price|routines(?:\/[a-z0-9-]+)?|free(?:\/[a-z0-9-]+)?|about|account|legal\/(?:seller|privacy|terms|refunds|delivery))?\/?$/.test(url.pathname);
  function showFrame(url,fromHistory=false){
    pending?.remove();
    if(!frame)initialScroll=scrollY;
@@ -64,6 +69,7 @@
      if(!fromHistory&&href!==location.href)history.pushState({rpPage:true},'',href);
      document.title=title||initialTitle;
      if(!fromHistory)next.contentDocument?.querySelector('main')?.focus({preventScroll:true});
+     window.RPBackgroundScroll(next.contentWindow.scrollY);
      sync();
    });
    next.src=url;
