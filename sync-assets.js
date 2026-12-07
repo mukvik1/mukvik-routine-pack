@@ -17,13 +17,25 @@ async function download(relativePath) {
     await fs.copyFile(path.join(__dirname,'web','assets','mukvik-logo-transparent.png'),path.join(__dirname,'web',relativePath));
     return;
   }
-  const response = await fetch(`${origin}/${relativePath}?storefront_revision=${storefrontRevision}`, {
-    headers: { 'OAI-Sites-Authorization': `Bearer ${token}` }
-  });
-  if (!response.ok) throw new Error(`Failed to download ${relativePath}: HTTP ${response.status}`);
+  let bytes;
+  for(let attempt=1;attempt<=4;attempt++){
+    try{
+      const response=await fetch(`${origin}/${relativePath}?storefront_revision=${storefrontRevision}`,{
+        headers:{'OAI-Sites-Authorization':`Bearer ${token}`},
+        signal:AbortSignal.timeout(120000)
+      });
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      bytes=Buffer.from(await response.arrayBuffer());
+      break;
+    }catch(error){
+      const detail=error.cause?.code||error.code||error.message;
+      if(attempt===4)throw new Error('Download failed for '+relativePath+': '+detail);
+      console.warn('Retrying '+relativePath+' after '+detail);
+      await new Promise(resolve=>setTimeout(resolve,attempt*2000));
+    }
+  }
   const destination = path.join(__dirname, 'web', relativePath);
   await fs.mkdir(path.dirname(destination), { recursive: true });
-  let bytes = Buffer.from(await response.arrayBuffer());
   if(relativePath==='merchant-config.json'){
     const config=JSON.parse(bytes);
     delete config.supportPhone;
