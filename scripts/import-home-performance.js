@@ -17,7 +17,17 @@ async function importHomePerformance(destination, localSource) {
   try {
     const source = localSource || path.join(temp, 'source.mov');
     if (!localSource) {
-      const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(180000) });
+      let response;
+      for(let attempt=1;attempt<=4;attempt++){
+        try{
+          response=await fetch(sourceUrl,{signal:AbortSignal.timeout(180000)});
+          if(response.ok)break;
+          throw new Error('HTTP '+response.status);
+        }catch(error){
+          if(attempt===4)throw new Error('Homepage performance source unavailable: '+(error.cause?.code||error.message));
+          await new Promise(resolve=>setTimeout(resolve,attempt*2000));
+        }
+      }
       if (!response.ok || !/^(video\/|application\/octet-stream)/i.test(response.headers.get('content-type') || '')) {
         throw new Error('Homepage performance download failed: HTTP ' + response.status);
       }
