@@ -40,18 +40,15 @@
 
   if(!document.querySelector('link[href^="/storefront-design.css"]')){
     const design=document.createElement('link');
-    design.rel='stylesheet';design.href='/storefront-design.css?v=2';
+    design.rel='stylesheet';design.href='/storefront-design.css?v=3';
     document.head.append(design);
   }
-  for(const logo of document.querySelectorAll('.site-header .logo-wrap')){
-    if(logo.querySelector('.rp-wordmark'))continue;
-    const mark=document.createElement('span');mark.className='rp-wordmark';
-    mark.innerHTML='Routine Pack<small>by Mukvik</small>';logo.append(mark);
-  }
-  for(const footer of document.querySelectorAll('footer')){
-    const brand=document.createElement('a');brand.href='/';brand.className='rp-footer-brand';
-    brand.innerHTML='<span class="rp-wordmark">Routine Pack<small>by Mukvik</small></span>';
-    footer.prepend(brand);
+  document.querySelectorAll('.rp-wordmark,.rp-footer-brand').forEach(mark=>mark.remove());
+  for(const logo of document.querySelectorAll('.site-header .logo-wrap,footer>a:has(img)')){
+    const image=document.createElement('img');
+    image.src='/assets/dj-tools-logo.webp';image.alt='DJ Tools';
+    image.width=600;image.height=240;image.className='rp-dj-brand';
+    logo.replaceChildren(image);
   }
   const mainContent = document.querySelector('main');
   if (mainContent) {
@@ -155,8 +152,8 @@
     const actions = hero.querySelector('.rp-actions');
     const copy=hero.querySelector('.rp-hero-copy');
     const headline=copy.querySelector('h1');
-    headline.textContent='Make every set your own.';
-    headline.dataset.i18n=headline.textContent;
+    delete headline.dataset.i18n;
+    headline.innerHTML='<span data-i18n="Watch.">WATCH.</span><br><span data-i18n="Practice.">PRACTICE.</span><br><span data-i18n="Perform.">PERFORM.</span>';
     const kicker=copy.querySelector('.rp-editorial-kicker')||document.createElement('p');kicker.className='rp-editorial-kicker';kicker.textContent='DJ routines by Mukvik';kicker.dataset.i18n='DJ routines by Mukvik';
     copy.prepend(kicker);
     const lead=copy.querySelector('.rp-lead')||document.createElement('p');lead.className='rp-lead';
