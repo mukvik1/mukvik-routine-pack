@@ -8,6 +8,7 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const exec = require('node:util').promisify(require('node:child_process').execFile);
 const { GoogleAuth } = require('google-auth-library');
+const {encodePaidPreview}=require('./encode-paid-preview');
 const routines = require('../config/routine-media.json');
 
 async function importRoutineMedia(settings, root = path.join(__dirname, '..', 'web')) {
@@ -17,7 +18,7 @@ async function importRoutineMedia(settings, root = path.join(__dirname, '..', 'w
   });
   const token = await auth.getAccessToken();
   if (!token) throw Error('Routine media: missing Drive access token.');
-  const destination = path.join(root, 'assets', 'routine-previews-v2');
+  const destination = path.join(root, 'assets', 'routine-previews-v3');
   const privateVideos = path.join(root, '..', 'private-routine-videos');
   const coverRoot = path.join(root, 'assets', 'routine-covers');
   await Promise.all([destination, privateVideos, coverRoot].map(directory => fs.mkdir(directory, { recursive: true })));
@@ -67,12 +68,7 @@ async function importRoutineMedia(settings, root = path.join(__dirname, '..', 'w
           '-vf', "scale=w='min(iw,1280)':h='min(ih,1280)':force_original_aspect_ratio=decrease:force_divisible_by=2", '-q:v', '2',
           '-update', '1', privatePoster], 30000);
         await fs.copyFile(privatePoster, path.join(coverRoot, slug + '.jpg'));
-        // Encode the mask into the public preview itself, keeping the original audio.
-        // The separate full video is never placed under the web root.
-        await ffmpeg(['-i', fullVideo, '-t', '20', '-filter_complex_threads', '2',
-          '-filter_complex', "[0:v]split[base][top];[top]crop=iw:trunc(ih/4)*2:0:0,boxblur=luma_radius='min(w,h)/9':luma_power=5:chroma_radius='min(cw,ch)/9':chroma_power=5[mask];[base][mask]overlay=0:0[preview]",
-          '-map', '[preview]', '-map', '0:a:0?', '-c:v', 'libx264', '-threads', '2', '-preset', 'fast',
-          '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', video], 120000);
+        await encodePaidPreview(fullVideo,video);
         await ffmpeg(['-ss', '1', '-i', video, '-frames:v', '1', '-q:v', '2', '-update', '1', path.join(destination, slug + '.jpg')], 30000);
         console.log('Imported routine preview: ' + slug);
       } catch (error) {
