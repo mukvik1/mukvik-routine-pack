@@ -20,9 +20,15 @@ async function importCallMeMaybe(settings,{root=path.join(__dirname,'..','web')}
  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'routine-paid-'));
  try{
   const source=path.join(temp,'source.mp4');await fs.writeFile(source,Buffer.from(await response.arrayBuffer()));
+  const privateRoot=path.join(root,'..','private-routine-videos');
+  await fs.mkdir(privateRoot,{recursive:true});
+  await exec('ffmpeg',['-v','error','-y','-threads','2','-i',source,
+   '-vf',"scale=w='min(iw,960)':h='min(ih,960)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+   '-c:v','libx264','-threads','2','-preset','fast','-crf','23','-pix_fmt','yuv420p',
+   '-c:a','aac','-b:a','128k','-movflags','+faststart',path.join(privateRoot,slug+'.mp4')],{timeout:240000});
   const directory=path.join(root,'assets','individual-previews');await fs.mkdir(directory,{recursive:true});
   const video=path.join(directory,slug+'.mp4');
-  await exec('ffmpeg',['-v','error','-y','-i',source,'-t','40','-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','fast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',video],{timeout:240000});
+  await require('./encode-paid-preview').encodePaidPreview(path.join(privateRoot,slug+'.mp4'),video);
   await exec('ffmpeg',['-v','error','-y','-i',video,'-frames:v','1','-update','1',path.join(directory,slug+'.jpg')],{timeout:30000});
   const catalog=path.join(root,'routines','index.html');
   const card=await fs.readFile(path.join(__dirname,'..','config','call-me-maybe-card.html'),'utf8');

@@ -60,6 +60,7 @@
      }
      if(pending!==next)return;
      document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+     document.querySelectorAll('video:not(.rp-hero-background)').forEach(media=>media.pause());
      const previous=frame;
      frame=next;pending=null;
      document.body.classList.add('rp-navigation-shell');

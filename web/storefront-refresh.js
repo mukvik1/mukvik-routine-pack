@@ -40,7 +40,7 @@
 
   if(!document.querySelector('link[href^="/storefront-design.css"]')){
     const design=document.createElement('link');
-    design.rel='stylesheet';design.href='/storefront-design.css?v=5';
+    design.rel='stylesheet';design.href='/storefront-design.css?v=6';
     document.head.append(design);
   }
   document.querySelectorAll('.rp-wordmark,.rp-footer-brand').forEach(mark=>mark.remove());
@@ -234,7 +234,7 @@
   const newRoutines = routineMedia.filter(routine => routine.title);
   const mediaSlugs = new Set(routineMedia.map(routine => routine.slug));
   const coverPath = slug => '/assets/routine-covers/' + slug + '.jpg';
-  const previewPath = slug => '/assets/routine-previews-v2/' + slug;
+  const previewPath = slug => '/assets/routine-previews-v3/' + slug;
   const freePackSlugs = new Set(['routine-04','routine-06']);
   const ultraRoutines = new Set(['routine-03','routine-05','call-me-maybe-poker-face', ...newRoutines.filter(routine => routine.tier === 'pro').map(routine => routine.slug)]);
   const tierFor = id => freePackSlugs.has(id)?'free':ultraRoutines.has(id)?'pro':'standard';
@@ -518,7 +518,7 @@
         const [title,id,slug]=entry>=0?packRoutines[entry]:[pages.get(path)[0],path,path];
         main.dataset.routineSlug=id;
         document.title=title+' — MUKVIK';
-        const media=mediaSlugs.has(slug)?previewPath(slug):entry<0||freePackSlugs.has(id)?'/assets/free-videos/'+slug:'/assets/lesson-previews/pack-'+number+'-blurred';
+        const media=mediaSlugs.has(slug)?previewPath(slug):entry<0||freePackSlugs.has(id)?'/assets/free-videos/'+slug:'/assets/paid-previews-v3/'+id;
         const source=(mediaSlugs.has(slug)?'data-routine-lesson ':'')+'poster="'+media+'.jpg" src="'+media+'.mp4"';
         main.innerHTML='<section class="routine-detail-panel"><p><a href="/routines/">Routines</a></p><h1></h1><video class="routine-detail-video" controls playsinline preload="none" '+source+'></video></section>';
         main.querySelector('h1').textContent=title;
@@ -542,6 +542,20 @@
     const label=document.createElement('small');label.textContent=tier==='pro'?'Ultra routine':'Pro routine';link.append(label);
     media.before(wrap);wrap.append(media);
     if(showOffer)wrap.append(link);
+    if(media.tagName==='VIDEO'){
+      wrap.dataset.timedPreview='';
+      link.append(Object.assign(document.createElement('span'),{className:'rp-preview-lock',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'}));
+      const update=()=>{
+        if(wrap.hasAttribute('data-unlock-pending')&&!media.dataset.fullVideo&&media.currentTime>=4.75){
+          media.dataset.resumeAfterUnlock=String(!media.paused||media.dataset.resumeAfterUnlock==='true');
+          media.pause();media.currentTime=4.7;
+        }
+        wrap.toggleAttribute('data-preview-locked',media.currentTime>=5&&!wrap.hasAttribute('data-unlocked'));
+      };
+      for(const event of ['timeupdate','seeking','seeked','loadedmetadata','rp-accesschange'])media.addEventListener(event,update);
+      update();
+    }
+
     try{if(localStorage.getItem('mukvik_store_session'))wrap.dataset.unlockPending='';}catch{}
   }
   for(const image of document.querySelectorAll('.individual-grid .individual-performance-video')){
@@ -574,7 +588,7 @@
   const detailTier=tierFor(document.querySelector('[data-routine-download]')?.dataset.routineDownload);
   if(detailVideo&&!detailVideo.closest('[data-page="free"]')&&
      !document.querySelector('[data-free-routine-download]')&&detailTier!=='free'&&
-     (detailTier==='standard'||detailVideo.matches('[data-routine-lesson],[src*="-blurred.mp4"]'))){
+     (detailTier==='standard'||detailTier==='pro')){
     markLockedMedia(detailVideo,detailTier);
   }
 

@@ -337,6 +337,11 @@ function setMediaLock(media,unlocked){
  if(!wrap)return;
  delete wrap.dataset.unlockPending;
  wrap.toggleAttribute('data-unlocked',unlocked);
+ media.dispatchEvent(new Event('rp-accesschange'));
+ if(!unlocked&&media.dataset.resumeAfterUnlock==='true'){
+  delete media.dataset.resumeAfterUnlock;
+  media.play().catch(()=>{});
+ }
 }
 function renderStandard(){
  renderMembershipOffers();
@@ -464,7 +469,8 @@ function renderStandard(){
   if(!player.dataset.fullVideo){
    ticketUrl(slug).then(url=>{
     if(playbackEpoch!==videoGeneration||!player.isConnected)return;
-    const playing=!player.paused;
+    const playing=!player.paused||player.dataset.resumeAfterUnlock==='true';
+    delete player.dataset.resumeAfterUnlock;
     player.dataset.previewSrc=player.getAttribute('src')||'';
     player.dataset.previewPoster=player.getAttribute('poster')||'';
     player.dataset.fullVideo='true';

@@ -7,6 +7,7 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { createWriteStream } = require('node:fs');
 const exec = require('node:util').promisify(require('node:child_process').execFile);
+const {encodePaidPreview}=require('./encode-paid-preview');
 const { GoogleAuth } = require('google-auth-library');
 const { catalogFiles, FREE_PACK_SLUGS } = require('../standard-subscription');
 
@@ -38,6 +39,10 @@ async function importFreePackPreviews(settings, { root = path.join(__dirname, '.
      '-vf',"scale=w='min(iw,1280)':h='min(ih,1280)':force_original_aspect_ratio=decrease:force_divisible_by=2",
      '-q:v','2','-update','1',privatePoster], { timeout: 30000 });
     await fs.copyFile(privatePoster, path.join(coverRoot, slug + '.jpg'));
+    const paidRoot=path.join(root,'assets','paid-previews-v3');
+    await fs.mkdir(paidRoot,{recursive:true});
+    await encodePaidPreview(source,path.join(paidRoot,id+'.mp4'));
+    await fs.copyFile(privatePoster,path.join(paidRoot,id+'.jpg'));
     continue;
    }
    const output = path.join(destination, slug + '.mp4');

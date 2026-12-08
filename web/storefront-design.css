@@ -2107,3 +2107,14 @@ html.rp-embedded-page body.rp-premium {
     justify-self:center;align-self:center;
   }
 }
+
+html body.rp-premium .rp-lock-media[data-timed-preview]>.rp-video-unlock {
+ display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 240ms ease;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+ flex-direction:column;align-items:center;gap:10px;text-align:center;
+ width:max-content;max-width:88%;padding:18px;border-radius:18px;
+ background:#0c0f18bd;border:1px solid #6b9dff70;color:var(--rp-paper);
+ backdrop-filter:blur(6px);font-size:11px;line-height:1.4;
+}
+html body.rp-premium .rp-lock-media[data-timed-preview][data-preview-locked]:not([data-unlocked]):not([data-unlock-pending])>.rp-video-unlock{opacity:1;visibility:visible;pointer-events:auto}
+.rp-preview-lock{order:-1;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#6b9dff26}
+.rp-preview-lock svg{width:24px;height:24px;fill:none;stroke:#8eb5ff;stroke-width:1.6}

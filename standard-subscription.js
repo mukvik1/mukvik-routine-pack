@@ -12,7 +12,7 @@ const manifest = require('./config/standard-pack-files.json');
 const routinePaths = require('./config/routine-paths.json');
 const importedMedia = require('./config/routine-media.json');
 const addedRoutines = importedMedia.filter(routine => routine.files);
-const privateVideoSlugs = new Set(importedMedia.map(routine => routine.slug));
+const privateVideoSlugs = new Set([...importedMedia.map(routine => routine.slug),'call-me-maybe-poker-face','tell-me-why-trust-me','calm-down-crazy-in-love']);
 const routineNames = new Map([
   ...routinePaths.map(routine => [routine.id, routine.title]),
   ...addedRoutines.map(routine => [routine.slug, routine.title]),

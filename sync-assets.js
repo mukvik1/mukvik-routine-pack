@@ -123,7 +123,7 @@ async function download(relativePath) {
     ));
   }
   if (relativePath.endsWith('.html')) {
-    bytes = Buffer.from(bytes.toString('utf8').replace(/src="\/store-account\.js(?:\?[^"]*)?"/g,'src="/store-account.js?v=20261208-stable-navigation"'));
+    bytes = Buffer.from(bytes.toString('utf8').replace(/src="\/store-account\.js(?:\?[^"]*)?"/g,'src="/store-account.js?v=20261208-timed-preview"'));
   }
   if(relativePath.endsWith('.html')){
     bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/video-background\.js(?:\?[^"]*)?"/g,'src="/video-background.js?v=20261024-routine-cards"'));
@@ -245,11 +245,11 @@ document.querySelectorAll('[data-cookie-settings]')`);
     html=html.replace(/(<video\b[^>]*\bpreload=")metadata(")/g,'$1none$2');
     if (/^(packs|routines|free|about|legal)\//.test(relativePath)) {
       if (!html.includes('href="/video-background.css')) html=html.replace('</head>','<link rel="stylesheet" href="/video-background.css?v=20261024-persistent-background"></head>');
-      if (!html.includes('src="/video-background.js')) html=html.replace('</body>','<script src="/video-background.js?v=20261208-persistent-video" defer></script></body>');
+      if (!html.includes('src="/video-background.js')) html=html.replace('</body>','<script src="/video-background.js?v=20261208-timed-preview" defer></script></body>');
     }
-    html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261208-persistent-video');
+    html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261208-timed-preview');
     if(relativePath==='packs/index.html')html=html.replace('<strong>$49</strong>','<del data-pack-list-price hidden>$49</del><strong data-pack-current-price>$49</strong>');
-    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=60"><link rel="stylesheet" href="/storefront-design.css?v=5"><script defer src="/storefront-refresh.js?v=61"></script></head>');
+    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=60"><link rel="stylesheet" href="/storefront-design.css?v=6"><script defer src="/storefront-refresh.js?v=62"></script></head>');
     bytes=Buffer.from(html);
   }
 
@@ -402,10 +402,10 @@ async function applyDesignToPages(directory=path.join(__dirname,'web')){
     if(!/<body[^>]*>\s*<div class="rp-wide-background"/.test(html)){
       html=html.replace(/(<body[^>]*>)/,'$1<div class="rp-wide-background" aria-hidden="true"></div>');
     }
-    if(!html.includes('href="/video-background.css'))html=html.replace('</head>','<link rel="stylesheet" href="/video-background.css?v=20261208-persistent-video"></head>');
-    if(!html.includes('src="/video-background.js'))html=html.replace('</body>','<script defer src="/video-background.js?v=20261208-persistent-video"></script></body>');
-    html=html.replace(/video-background\.(js|css)\?[^"']+/g,'video-background.$1?v=20261208-persistent-video');
-    if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=5"></head>');
+    if(!html.includes('href="/video-background.css'))html=html.replace('</head>','<link rel="stylesheet" href="/video-background.css?v=20261208-timed-preview"></head>');
+    if(!html.includes('src="/video-background.js'))html=html.replace('</body>','<script defer src="/video-background.js?v=20261208-timed-preview"></script></body>');
+    html=html.replace(/video-background\.(js|css)\?[^"']+/g,'video-background.$1?v=20261208-timed-preview');
+    if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=6"></head>');
     html=html.replace(/<p\b[^>]*class="rp-editorial-kicker"[^>]*>[\s\S]*?<\/p>/g,'');
     if(filename!==path.join(__dirname,'web','index.html')){
       html=html.replace(/<nav\b[^>]*class="legal-links"[^>]*>[\s\S]*?<\/nav>/g,'');
@@ -418,6 +418,9 @@ async function applyDesignToPages(directory=path.join(__dirname,'web')){
       html=html.replace(/(<div class="rp-hero-copy">)\s*<h1>[\s\S]*?<\/h1>/,
         '$1<h1><span data-i18n="Watch.">WATCH.</span><br><span data-i18n="Practice.">PRACTICE.</span><br><span data-i18n="Perform.">PERFORM.</span></h1><p class="rp-lead" data-i18n="Learn creative DJ routines with video lessons and downloadable audio.">Learn creative DJ routines with video lessons and downloadable audio.</p>');
     }
+    html=html.replace(/storefront-refresh\.js\?[^"']+/g,'storefront-refresh.js?v=62')
+      .replace(/storefront-design\.css\?[^"']+/g,'storefront-design.css?v=6')
+      .replace(/store-account\.js\?[^"']+/g,'store-account.js?v=20261208-timed-preview');
     await fs.writeFile(filename,html);
   }
 }
@@ -427,17 +430,17 @@ async function updatePricePage() {
   const filename=path.join(__dirname,'web','price','index.html');
   let html=await fs.readFile(filename,'utf8');
   html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=60')
-    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=61')
-    .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261208-persistent-video')
+    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=62')
+    .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261208-timed-preview')
     .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=21')
-    .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261208-stable-navigation');
-  if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=5"></head>');
+    .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261208-timed-preview');
+  if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=6"></head>');
   const consent=['cookie-consent','privacy'].map(id=>homepage.match(new RegExp('<(aside|dialog)\\b[^>]*id="'+id+'"[^>]*>[\\s\\S]*?</(?:aside|dialog)>'))?.[0]||'').join('');
   if(!html.includes('id="cookie-consent"'))html=html.replace('<script defer src="/i18n.js',consent+'<script defer src="/i18n.js');
   await fs.writeFile(filename,html);
 }
 
-(async()=>{let next=0;await Promise.all([importHomePerformance(path.join(__dirname,"web","assets","videos")), ...Array.from({length:6},async()=>{while(next<files.length){const file=files[next++];await download(file);}})]);await refreshPromotionalPosters();await updatePricePage();await require('./scripts/download-drive-preview').downloadDrivePreview(process.env,{save:async(name,bytes)=>{const destination=path.join(__dirname,'web','assets','videos',name);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.writeFile(destination,bytes);console.log('Downloaded public preview asset: '+name);}});await require('./scripts/import-free-routines').importFreeRoutines(process.env);await require('./scripts/import-call-me-maybe').importCallMeMaybe(process.env);await require('./scripts/import-free-pack-previews').importFreePackPreviews(process.env);await require('./scripts/sanitize-routine-archives').sanitizeRoutineArchives();await require('./scripts/import-routine-media').importRoutineMedia(process.env);await require('./scripts/remove-legacy-storefront').cleanStorefrontPages(path.join(__dirname,'web'));await updateSearchMetadata();await applyDesignToPages();})().catch((error) => {
+(async()=>{let next=0;await Promise.all([importHomePerformance(path.join(__dirname,"web","assets","videos")), ...Array.from({length:6},async()=>{while(next<files.length){const file=files[next++];await download(file);}})]);await refreshPromotionalPosters();await updatePricePage();await require('./scripts/download-drive-preview').downloadDrivePreview(process.env,{save:async(name,bytes)=>{const destination=path.join(__dirname,'web','assets','videos',name);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.writeFile(destination,bytes);console.log('Downloaded public preview asset: '+name);}});await require('./scripts/import-free-routines').importFreeRoutines(process.env);await require('./scripts/import-call-me-maybe').importCallMeMaybe(process.env);await require('./scripts/import-free-pack-previews').importFreePackPreviews(process.env);await require('./scripts/sanitize-routine-archives').sanitizeRoutineArchives();await require('./scripts/import-routine-media').importRoutineMedia(process.env);await require('./scripts/remove-legacy-storefront').cleanStorefrontPages(path.join(__dirname,'web'));await require('./scripts/import-additional-paid-previews').importAdditionalPaidPreviews();await updateSearchMetadata();await applyDesignToPages();})().catch((error) => {
   console.error(error.message);
   process.exit(1);
 });
