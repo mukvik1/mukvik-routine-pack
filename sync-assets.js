@@ -123,7 +123,7 @@ async function download(relativePath) {
     ));
   }
   if (relativePath.endsWith('.html')) {
-    bytes = Buffer.from(bytes.toString('utf8').replace(/src="\/store-account\.js(?:\?[^"]*)?"/g,'src="/store-account.js?v=20261207-routine-access"'));
+    bytes = Buffer.from(bytes.toString('utf8').replace(/src="\/store-account\.js(?:\?[^"]*)?"/g,'src="/store-account.js?v=20261208-stable-navigation"'));
   }
   if(relativePath.endsWith('.html')){
     bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/video-background\.js(?:\?[^"]*)?"/g,'src="/video-background.js?v=20261024-routine-cards"'));
@@ -245,11 +245,11 @@ document.querySelectorAll('[data-cookie-settings]')`);
     html=html.replace(/(<video\b[^>]*\bpreload=")metadata(")/g,'$1none$2');
     if (/^(packs|routines|free|about|legal)\//.test(relativePath)) {
       if (!html.includes('href="/video-background.css')) html=html.replace('</head>','<link rel="stylesheet" href="/video-background.css?v=20261024-persistent-background"></head>');
-      if (!html.includes('src="/video-background.js')) html=html.replace('</body>','<script src="/video-background.js?v=20261205-storefront" defer></script></body>');
+      if (!html.includes('src="/video-background.js')) html=html.replace('</body>','<script src="/video-background.js?v=20261208-persistent-video" defer></script></body>');
     }
-    html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261205-storefront');
+    html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261208-persistent-video');
     if(relativePath==='packs/index.html')html=html.replace('<strong>$49</strong>','<del data-pack-list-price hidden>$49</del><strong data-pack-current-price>$49</strong>');
-    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=60"><link rel="stylesheet" href="/storefront-design.css?v=3"><script defer src="/storefront-refresh.js?v=59"></script></head>');
+    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=60"><link rel="stylesheet" href="/storefront-design.css?v=4"><script defer src="/storefront-refresh.js?v=60"></script></head>');
     bytes=Buffer.from(html);
   }
 
@@ -391,18 +391,32 @@ async function applyDesignToPages(directory=path.join(__dirname,'web')){
     let html=await fs.readFile(filename,'utf8');
     html=html.replace(/body\s+:not\(input\):not\(textarea\)\s*\{[^}]+\}/g,'');
     html=html.replace(/<body([^>]*)>/,(_,attributes)=>{
-      if(/class="[^"]*\brp-premium\b/.test(attributes))return '<body'+attributes+'>';
-      if(/class="/.test(attributes))return '<body'+attributes.replace(/class="/,'class="rp-premium ') +'>';
-      return '<body class="rp-premium"'+attributes+'>';
+      const classes=new Set((attributes.match(/class="([^"]*)"/)?.[1]||'').split(/\s+/).filter(Boolean));
+      for(const name of ['rp-premium','rp-video-wide','rp-video-pages'])classes.add(name);
+      const classAttribute='class="'+[...classes].join(' ')+'"';
+      return '<body'+(/class="/.test(attributes)?attributes.replace(/class="[^"]*"/,classAttribute):' '+classAttribute+attributes)+'>';
     });
-    if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=3"></head>');
+    if(!html.includes('data-rp-frame-bootstrap')){
+      html=html.replace(/<head([^>]*)>/,'<head$1><script data-rp-frame-bootstrap>if(window.parent!==window&&window.name==="rp-content-frame")document.documentElement.classList.add("rp-embedded-page");</script>');
+    }
+    if(!/<body[^>]*>\s*<div class="rp-wide-background"/.test(html)){
+      html=html.replace(/(<body[^>]*>)/,'$1<div class="rp-wide-background" aria-hidden="true"></div>');
+    }
+    if(!html.includes('href="/video-background.css'))html=html.replace('</head>','<link rel="stylesheet" href="/video-background.css?v=20261208-persistent-video"></head>');
+    if(!html.includes('src="/video-background.js'))html=html.replace('</body>','<script defer src="/video-background.js?v=20261208-persistent-video"></script></body>');
+    html=html.replace(/video-background\.(js|css)\?[^"']+/g,'video-background.$1?v=20261208-persistent-video');
+    if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=4"></head>');
+    html=html.replace(/<p\b[^>]*class="rp-editorial-kicker"[^>]*>[\s\S]*?<\/p>/g,'');
+    if(filename!==path.join(__dirname,'web','index.html')){
+      html=html.replace(/<nav\b[^>]*class="legal-links"[^>]*>[\s\S]*?<\/nav>/g,'');
+    }
     html=html.replace(/<meta name="theme-color" content="[^"]*">/g,'<meta name="theme-color" content="#0c0f18">');
     if(!html.includes('as="font" href="/assets/fonts/manrope.woff"')){
       html=html.replace('</head>','<link rel="preload" as="font" href="/assets/fonts/manrope.woff" type="font/woff" crossorigin></head>');
     }
     if(filename===path.join(__dirname,'web','index.html')){
       html=html.replace(/(<div class="rp-hero-copy">)\s*<h1>[\s\S]*?<\/h1>/,
-        '$1<p class="rp-editorial-kicker" data-i18n="DJ routines by Mukvik">DJ routines by Mukvik</p><h1><span data-i18n="Watch.">WATCH.</span><br><span data-i18n="Practice.">PRACTICE.</span><br><span data-i18n="Perform.">PERFORM.</span></h1><p class="rp-lead" data-i18n="Learn creative DJ routines with video lessons and downloadable audio.">Learn creative DJ routines with video lessons and downloadable audio.</p>');
+        '$1<h1><span data-i18n="Watch.">WATCH.</span><br><span data-i18n="Practice.">PRACTICE.</span><br><span data-i18n="Perform.">PERFORM.</span></h1><p class="rp-lead" data-i18n="Learn creative DJ routines with video lessons and downloadable audio.">Learn creative DJ routines with video lessons and downloadable audio.</p>');
     }
     await fs.writeFile(filename,html);
   }
@@ -413,11 +427,11 @@ async function updatePricePage() {
   const filename=path.join(__dirname,'web','price','index.html');
   let html=await fs.readFile(filename,'utf8');
   html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=60')
-    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=59')
-    .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261205-storefront')
+    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=60')
+    .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261208-persistent-video')
     .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=21')
-    .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261207-routine-access');
-  if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=3"></head>');
+    .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261208-stable-navigation');
+  if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=4"></head>');
   const consent=['cookie-consent','privacy'].map(id=>homepage.match(new RegExp('<(aside|dialog)\\b[^>]*id="'+id+'"[^>]*>[\\s\\S]*?</(?:aside|dialog)>'))?.[0]||'').join('');
   if(!html.includes('id="cookie-consent"'))html=html.replace('<script defer src="/i18n.js',consent+'<script defer src="/i18n.js');
   await fs.writeFile(filename,html);

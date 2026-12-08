@@ -481,6 +481,10 @@ function renderStandard(){
 // The action is rendered with the player. Ask the server for the entitlement only on click.
 const pendingDownloads=new WeakSet();
 function showDownloadPlans(){
+ if(window.top.RPBackgroundNavigate){
+  window.top.RPBackgroundNavigate('/price/#standard-plan');
+  return;
+ }
  window.top.location.assign('/price/#standard-plan');
 }
 document.addEventListener('click',async event=>{

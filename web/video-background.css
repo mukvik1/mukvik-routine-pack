@@ -32,3 +32,13 @@ html.rp-embedded-page,html.rp-embedded-page body.rp-video-wide{background:transp
 html.rp-embedded-page .rp-wide-background,html.rp-embedded-page .rp-hero-background{display:none!important}
 
 .rp-content-frame.rp-frame-pending{visibility:hidden;pointer-events:none}
+
+/* One viewport-sized video remains behind the complete document. */
+html body.rp-video-wide>.rp-wide-background{
+ position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;
+}
+.rp-wide-background>.rp-hero-background{
+ transform:scale(1.04);transition:filter 220ms ease;will-change:filter;
+}
+html body.rp-video-wide>main{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.rp-wide-background>.rp-hero-background{transition:none}}

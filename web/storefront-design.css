@@ -2,7 +2,7 @@
 @font-face {
   font-family: Manrope;
   src: url("/assets/fonts/manrope.woff") format("woff");
-  font-display: swap;
+  font-display: optional;
   font-weight: 400;
 }
 :root {
@@ -2014,4 +2014,56 @@ html body.rp-premium .rp-hero-copy h1 {max-width:14ch!important;font-size:clamp(
 html body.rp-premium input,
 html body.rp-premium textarea {
   text-transform: none !important;
+}
+
+/* Stable document layers avoid disappearing content in mobile WebKit. */
+html body.rp-premium main,
+html body.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-hero-copy{
+ position:relative;visibility:visible!important;opacity:1!important;
+}
+html body.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-hero-copy{
+ display:flex!important;transform:none!important;container-type:normal;
+}
+html body.rp-premium .rp-main .rp-hero-copy h1{color:var(--rp-paper)!important}
+html body.rp-premium .rp-author h2{display:none}
+html body.rp-premium .rp-account-pending{min-width:145px}
+html body.rp-premium .store-user-menu summary{max-width:none;min-width:145px;white-space:nowrap}
+html body.rp-premium .store-user-menu summary>.rp-member-name{max-width:190px}
+@media(max-width:760px){
+ html body.rp-premium .site-header{
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  grid-template-rows:44px auto!important;gap:6px 10px!important;
+  min-height:100px!important;padding:10px 16px!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html body.rp-premium .site-header .logo-wrap{grid-column:1!important;grid-row:1!important;height:44px!important}
+ html body.rp-premium .site-header .logo-wrap>.rp-dj-brand{width:116px!important}
+ html body.rp-premium .site-header>.menu-button{grid-column:3!important;grid-row:1!important;min-height:36px!important;padding:8px 12px!important}
+ html body.rp-premium .site-header>.language-switch{grid-column:2!important;grid-row:1!important;display:flex!important}
+ html body.rp-premium .site-header>.store-header-actions{grid-column:1/4!important;grid-row:2!important;justify-content:flex-end!important;width:100%!important}
+ html body.rp-premium .site-header .store-auth-actions{display:flex!important;flex-direction:row!important;gap:8px!important;width:auto!important}
+ html body.rp-premium .site-header .store-auth-actions button{width:auto!important;min-width:75px!important;min-height:34px!important;padding:8px 14px!important;margin:0!important}
+ html body.rp-premium .site-header .store-user-menu summary{min-width:0;max-width:240px}
+ html body.rp-premium .site-header.menu-open nav.rp-main-menu,
+ html body.rp-premium .site-header nav.rp-main-menu.open{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:4px!important;padding:8px!important;inset:100% 12px auto!important;
+ }
+ html body.rp-premium .site-header nav.rp-main-menu a{
+  min-height:44px!important;padding:10px 12px!important;border:0!important;
+  border-radius:8px!important;background:transparent!important;font-size:12px!important;
+ }
+ html body.rp-premium .site-header nav.rp-main-menu a.active{background:#ffffff0b!important}
+ html body.rp-premium .rp-home .rp-hero.rp-hero-featured{padding-top:30px!important}
+}
+
+@media(max-width:760px){
+ html body.rp-premium .site-header{
+  grid-template-rows:44px!important;min-height:64px!important;
+ }
+ html body.rp-premium .site-header>.store-header-actions{display:none!important}
+ html body.rp-premium .site-header nav.rp-main-menu>.store-header-actions{
+  display:flex!important;grid-column:1/-1;justify-content:center!important;
+  width:100%!important;padding:8px 0 2px;border-top:1px solid var(--rp-line);
+ }
 }
