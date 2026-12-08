@@ -249,7 +249,7 @@ document.querySelectorAll('[data-cookie-settings]')`);
     }
     html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261208-persistent-video');
     if(relativePath==='packs/index.html')html=html.replace('<strong>$49</strong>','<del data-pack-list-price hidden>$49</del><strong data-pack-current-price>$49</strong>');
-    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=60"><link rel="stylesheet" href="/storefront-design.css?v=4"><script defer src="/storefront-refresh.js?v=60"></script></head>');
+    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=60"><link rel="stylesheet" href="/storefront-design.css?v=5"><script defer src="/storefront-refresh.js?v=61"></script></head>');
     bytes=Buffer.from(html);
   }
 
@@ -405,7 +405,7 @@ async function applyDesignToPages(directory=path.join(__dirname,'web')){
     if(!html.includes('href="/video-background.css'))html=html.replace('</head>','<link rel="stylesheet" href="/video-background.css?v=20261208-persistent-video"></head>');
     if(!html.includes('src="/video-background.js'))html=html.replace('</body>','<script defer src="/video-background.js?v=20261208-persistent-video"></script></body>');
     html=html.replace(/video-background\.(js|css)\?[^"']+/g,'video-background.$1?v=20261208-persistent-video');
-    if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=4"></head>');
+    if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=5"></head>');
     html=html.replace(/<p\b[^>]*class="rp-editorial-kicker"[^>]*>[\s\S]*?<\/p>/g,'');
     if(filename!==path.join(__dirname,'web','index.html')){
       html=html.replace(/<nav\b[^>]*class="legal-links"[^>]*>[\s\S]*?<\/nav>/g,'');
@@ -427,11 +427,11 @@ async function updatePricePage() {
   const filename=path.join(__dirname,'web','price','index.html');
   let html=await fs.readFile(filename,'utf8');
   html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=60')
-    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=60')
+    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=61')
     .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261208-persistent-video')
     .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=21')
     .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261208-stable-navigation');
-  if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=4"></head>');
+  if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=5"></head>');
   const consent=['cookie-consent','privacy'].map(id=>homepage.match(new RegExp('<(aside|dialog)\\b[^>]*id="'+id+'"[^>]*>[\\s\\S]*?</(?:aside|dialog)>'))?.[0]||'').join('');
   if(!html.includes('id="cookie-consent"'))html=html.replace('<script defer src="/i18n.js',consent+'<script defer src="/i18n.js');
   await fs.writeFile(filename,html);
