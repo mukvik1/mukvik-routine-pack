@@ -2182,3 +2182,113 @@ html body.rp-premium .rp-routine-player-row .rp-routine-pager-next {
     display: none;
   }
 }
+
+html body.rp-premium .rp-plan-tiers .rp-plan-offer:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+html body.rp-premium .rp-plan-offer > :is(.rp-standard-cta, .rp-plan-pending, a.store-button) {
+  margin-top: auto;
+}
+html body.rp-premium .rp-plan-offer > a.store-button {
+  align-self: stretch;
+}
+html body.rp-premium .rp-plan-offer > .rp-plan-features {
+  margin-bottom: 24px;
+}
+
+html body.rp-premium #store-cabinet .rp-account-body {
+  display: grid;
+  gap: 16px;
+  text-align: start;
+}
+html body.rp-premium #store-cabinet :is(p, h3) {
+  margin-block: 0;
+}
+html body.rp-premium #store-cabinet .store-error:empty {
+  display: none;
+}
+html body.rp-premium #store-cabinet .rp-account-email {
+  color: var(--rp-accent);
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+html body.rp-premium #store-cabinet .store-order {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: var(--rp-bg);
+  border: 1px solid var(--rp-line);
+  border-radius: 12px;
+}
+html body.rp-premium .rp-account-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rp-line);
+}
+html body.rp-premium .rp-account-actions .store-button {
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+html body.rp-premium :is(.store-user-entries, .rp-language-panel) {
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid var(--rp-line);
+  border-radius: var(--rp-radius);
+  background: var(--rp-surface);
+  color: var(--rp-paper);
+  box-shadow: 0 16px 38px #0008;
+}
+html body.rp-premium .store-user-menu[open] .store-user-entries,
+html body.rp-premium .rp-language-panel:popover-open {
+  display: grid;
+  gap: 4px;
+}
+html body.rp-premium :is(.store-user-entries, .rp-language-panel) button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--rp-paper);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+}
+html body.rp-premium :is(.store-user-entries, .rp-language-panel) button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: #6b9dff20;
+  border-color: var(--rp-line);
+  color: var(--rp-accent);
+}
+html body.rp-premium .store-user-entries button + button {
+  color: var(--rp-muted);
+}
+
+@media (max-width: 760px) {
+  html body.rp-premium .site-header nav.rp-main-menu > .store-header-actions {
+    grid-row: 3;
+    padding: 12px 0 4px;
+    margin-top: 4px;
+  }
+  html body.rp-premium .site-header nav.rp-main-menu > a {
+    text-align: center;
+    justify-content: center;
+  }
+  html body.rp-premium .site-header nav.rp-main-menu .store-auth-actions {
+    border-top: 0;
+    padding-top: 0;
+    justify-content: center;
+  }
+}
+@media (max-width: 480px) {
+  html body.rp-premium .rp-account-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
