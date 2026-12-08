@@ -2118,3 +2118,67 @@ html body.rp-premium .rp-lock-media[data-timed-preview]>.rp-video-unlock {
 html body.rp-premium .rp-lock-media[data-timed-preview][data-preview-locked]:not([data-unlocked]):not([data-unlock-pending])>.rp-video-unlock{opacity:1;visibility:visible;pointer-events:auto}
 .rp-preview-lock{order:-1;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#6b9dff26}
 .rp-preview-lock svg{width:24px;height:24px;fill:none;stroke:#8eb5ff;stroke-width:1.6}
+html body.rp-premium .rp-routine-pager a {
+  align-items: center;
+  text-align: center;
+}
+.rp-pager-arrow {
+  display: none;
+}
+html body.rp-premium .rp-routine-player-row {
+  --rp-player-columns: minmax(44px, 1fr) minmax(0, 280px) minmax(44px, 1fr);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rp-player-columns);
+  gap: 8px;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  align-items: center;
+}
+html body.rp-premium .rp-routine-player-row > :is(video, .rp-lock-media) {
+  grid-column: 2;
+  min-width: 0;
+  margin: 0;
+}
+html body.rp-premium .rp-routine-player-row video {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+html body.rp-premium .rp-routine-player-row > .rp-routine-pager {
+  position: absolute;
+  inset: 0;
+  grid-template-columns: var(--rp-player-columns);
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  margin: 0;
+  pointer-events: none;
+}
+html body.rp-premium .rp-routine-player-row .rp-routine-pager a {
+  width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+html body.rp-premium .rp-routine-player-row .rp-routine-pager-next {
+  grid-column: 3;
+}
+@media (max-width: 680px) {
+  html body.rp-premium .rp-routine-player-row .rp-routine-pager a {
+    height: 44px;
+    min-height: 44px;
+    max-width: 48px;
+    padding: 0;
+  }
+  html body.rp-premium .rp-routine-player-row .rp-routine-pager-previous {
+    justify-self: end;
+  }
+  .rp-routine-player-row .rp-pager-arrow {
+    display: block;
+    font-size: 22px;
+    line-height: 1;
+  }
+  .rp-routine-player-row :is(.rp-pager-direction, .rp-routine-pager strong) {
+    display: none;
+  }
+}

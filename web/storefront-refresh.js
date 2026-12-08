@@ -40,7 +40,7 @@
 
   if(!document.querySelector('link[href^="/storefront-design.css"]')){
     const design=document.createElement('link');
-    design.rel='stylesheet';design.href='/storefront-design.css?v=6';
+    design.rel='stylesheet';design.href='/storefront-design.css?v=7';
     document.head.append(design);
   }
   document.querySelectorAll('.rp-wordmark,.rp-footer-brand').forEach(mark=>mark.remove());
@@ -314,9 +314,21 @@
       link.setAttribute('aria-label',(offset<0?'Previous routine: ':'Next routine: ')+title);
       const direction=document.createElement('span');direction.className='rp-pager-direction';direction.textContent=offset<0?'← Previous':'Next →';
       const label=document.createElement('strong');label.textContent=title;
-      link.append(direction,label);pager.append(link);
+      const arrow = document.createElement('span');
+      arrow.className = 'rp-pager-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = offset < 0 ? '←' : '→';
+      link.append(direction,label,arrow);pager.append(link);
     }
-    section.after(pager);
+    const video = section.querySelector('video');
+    if (!video) {
+      section.after(pager);
+      return;
+    }
+    const row = document.createElement('div');
+    row.className = 'rp-routine-player-row';
+    video.before(row);
+    row.append(video, pager);
   }
   function addRoutineActions(section,slug,freeSlug=false) {
     const player=section.querySelector('video');
