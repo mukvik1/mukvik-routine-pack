@@ -1,9 +1,18 @@
 (() => {
+ const routinePosition = link => {
+   const player = link.closest('.rp-routine-player-row');
+   if (!player || !link.closest('.rp-routine-pager')) return;
+   return {
+     scrollY: window.scrollY,
+     playerTop: player.getBoundingClientRect().top,
+     direction: link.classList.contains('rp-routine-pager-next') ? 'next' : 'previous'
+   };
+ };
  if(window.parent!==window && window.name==='rp-content-frame'){
    document.documentElement.classList.add('rp-embedded-page');
    document.body.classList.add('rp-video-wide','rp-video-pages');
    document.querySelectorAll('.rp-hero-background').forEach(v=>{v.pause();v.removeAttribute('src');v.remove();});
-   document.addEventListener('click',event=>{const a=event.target.closest?.('a[href]');if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!a||a.target==='_blank'||a.matches('[download],[data-routine-download],[data-direct-download]'))return;const u=new URL(a.href,location.href);if(/^https?:$/.test(u.protocol)&&u.origin!==location.origin){event.preventDefault();window.top.location.assign(u.href);}else if(u.origin===location.origin&&u.pathname!==location.pathname&&!a.hasAttribute('data-direct-download')){event.preventDefault();event.stopImmediatePropagation();window.parent.RPBackgroundNavigate(u.href);}},true);
+   document.addEventListener('click',event=>{const a=event.target.closest?.('a[href]');if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!a||a.target==='_blank'||a.matches('[download],[data-routine-download],[data-direct-download]'))return;const u=new URL(a.href,location.href);if(/^https?:$/.test(u.protocol)&&u.origin!==location.origin){event.preventDefault();window.top.location.assign(u.href);}else if(u.origin===location.origin&&u.pathname!==location.pathname&&!a.hasAttribute('data-direct-download')){event.preventDefault();event.stopImmediatePropagation();window.parent.RPBackgroundNavigate(u.href,routinePosition(a));}},true);
    const updateBlur=()=>{if(!window.frameElement?.classList.contains('rp-frame-pending'))window.parent.RPBackgroundScroll?.(window.scrollY);};
    window.addEventListener('scroll',updateBlur,{passive:true});
    window.addEventListener('pageshow',updateBlur);
@@ -38,7 +47,7 @@
  // Keep the video document alive while each page retains its own scripts and account flow.
  const initialURL=location.href,initialTitle=document.title;let frame=null,pending=null,initialScroll=0;
  const allowed=url=>url.origin===location.origin && /^\/(?:price|routines(?:\/[a-z0-9-]+)?|free(?:\/[a-z0-9-]+)?|about|account|legal\/(?:seller|privacy|terms|refunds|delivery))?\/?$/.test(url.pathname);
- function showFrame(url,fromHistory=false){
+ function showFrame(url,fromHistory=false,position){
    pending?.remove();
    if(!frame)initialScroll=scrollY;
    const next=document.createElement('iframe');
@@ -66,22 +75,34 @@
      document.body.classList.add('rp-navigation-shell');
      window.scrollTo(0,0);
      next.classList.remove('rp-frame-pending');next.removeAttribute('aria-hidden');next.inert=false;
+     const child = next.contentWindow;
+     const childDocument = next.contentDocument;
+     if (position) {
+       const player = childDocument.querySelector('.rp-routine-player-row');
+       const top = player
+         ? child.scrollY + player.getBoundingClientRect().top - position.playerTop
+         : position.scrollY;
+       child.scrollTo({top, behavior: 'instant'});
+     }
      previous?.remove();
      if(!fromHistory&&href!==location.href)history.pushState({rpPage:true},'',href);
      document.title=title||initialTitle;
-     if(!fromHistory)next.contentDocument?.querySelector('main')?.focus({preventScroll:true});
+     if (!fromHistory) {
+       const link = position && childDocument.querySelector('.rp-routine-pager-' + position.direction);
+       (link || childDocument.querySelector('main'))?.focus({preventScroll:true});
+     }
      window.RPBackgroundScroll(next.contentWindow.scrollY);
      sync();
    });
    next.src=url;
    document.body.append(next);
  }
- window.RPBackgroundNavigate=url=>{const u=new URL(url,location.href);if(u.origin===location.origin)showFrame(u.href);};
+ window.RPBackgroundNavigate=(url,position)=>{const u=new URL(url,location.href);if(u.origin===location.origin)showFrame(u.href,false,position);};
  document.addEventListener('click',event=>{
    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
    const a=event.target.closest?.('a[href]');if(!a||a.target||a.matches('[download],[data-routine-download],[data-direct-download]'))return;
    const url=new URL(a.href,location.href);if(!allowed(url)||url.href===location.href||(url.pathname===location.pathname&&url.hash))return;
-   event.preventDefault();event.stopImmediatePropagation();showFrame(url.href);
+   event.preventDefault();event.stopImmediatePropagation();showFrame(url.href,false,routinePosition(a));
  },true);
  window.addEventListener('popstate',()=>{
    if(!frame&&!pending)return;
