@@ -2067,3 +2067,43 @@ html body.rp-premium .store-user-menu summary>.rp-member-name{max-width:190px}
   width:100%!important;padding:8px 0 2px;border-top:1px solid var(--rp-line);
  }
 }
+
+/* A dark color scheme makes transparent iframe canvases opaque in Safari. */
+html.rp-embedded-page,
+html.rp-embedded-page body.rp-premium {
+  color-scheme: normal !important;
+  background: transparent !important;
+}
+@media (max-width:760px) {
+  html body.rp-premium main,
+  html body.rp-premium main :is(h1,h2,h3,p,li,label,a,button),
+  html body.rp-premium .rp-author :is(h2,p),
+  html body.rp-premium .rp-section-top,
+  html body.rp-premium .rp-section-top h2,
+  html body.rp-premium .rp-routine-intro h1,
+  html body.rp-premium .rp-hero-copy .rp-lead,
+  html body.rp-premium[data-page=routines] .individual-grid article.rp-tiered-routine h2 {
+    text-align:center!important;
+  }
+  html body.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-hero-copy {
+    align-items:center!important;
+  }
+  html body.rp-premium .rp-hero-copy h1 {
+    text-align:center!important;align-self:center!important;margin-inline:auto!important;
+  }
+  html body.rp-premium .rp-hero-copy .rp-lead,
+  html body.rp-premium .rp-section-top h2,
+  html body.rp-premium .rp-author p {
+    margin-inline:auto!important;
+  }
+  html body.rp-premium .rp-home .rp-hero.rp-hero-featured .rp-actions,
+  html body.rp-premium .rp-skills,
+  html body.rp-premium .rp-detail-controls,
+  html body.rp-premium .rp-catalog-controls {
+    justify-content:center!important;
+  }
+  html body.rp-premium .rp-author a,
+  html body.rp-premium .rp-featured-copy a {
+    justify-self:center;align-self:center;
+  }
+}
