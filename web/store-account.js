@@ -134,7 +134,7 @@ async function finishLogin(access){
  token=access;write('mukvik_store_session',token);
  user=await api('/me');await refreshStandard();renderHeader();
 }
-const accountBody=el('div'),accountStatus=el('p','','store-error');accountStatus.setAttribute('role','status');account.append(accountStatus,accountBody);
+const accountBody=el('div',undefined,'rp-account-body'),accountStatus=el('p','','store-error');accountStatus.setAttribute('role','status');account.append(accountStatus,accountBody);
 async function openRequestedAccount(){
  if(!user){openAuth('login');return;}
  accountRequested=false;
@@ -221,7 +221,7 @@ function renderUpgradeOptions(section){
   section.append(label,start);
  }
 }
-function renderAccount(){account.querySelector('h2').textContent=T('Your account');accountBody.replaceChildren();if(!user)return;accountBody.append(el('p',user.email,'store-muted'));
+function renderAccount(){account.querySelector('h2').textContent=T('Your account');accountBody.replaceChildren();if(!user)return;accountBody.append(el('p',user.email,'store-muted rp-account-email'));
  {
   const section=el('section',undefined,'store-order');
   const level=memberLevel();
@@ -248,7 +248,9 @@ function renderAccount(){account.querySelector('h2').textContent=T('Your account
    block.append(remove);
   }accountBody.append(block);
  }
- accountBody.append(button('Refresh',async()=>{try{for(const o of user.orders.filter(x=>x.status==='awaiting_manual_review'))await api('/orders/'+o.id+'/monobank/status');user=await api('/me');await refreshStandard(true);renderHeader();renderAccount();}catch(e){accountStatus.textContent=e.message;}}));
+ const actions=el('div',undefined,'rp-account-actions');
+ accountBody.append(actions);
+ actions.append(button('Refresh',async()=>{try{for(const o of user.orders.filter(x=>x.status==='awaiting_manual_review'))await api('/orders/'+o.id+'/monobank/status');user=await api('/me');await refreshStandard(true);renderHeader();renderAccount();}catch(e){accountStatus.textContent=e.message;}}));
  if(!user.admin&&user.newsOptIn!==undefined){
   const news=el('section',undefined,'store-order');newsControls(news,false);accountBody.append(news);
  }
@@ -281,7 +283,8 @@ function renderAccount(){account.querySelector('h2').textContent=T('Your account
   });
   return exportEmails;
   };
-  accountBody.append(makeExport('Export opted-in emails without a paid plan','/admin/news-emails','routine-pack-news-opt-in.txt'),makeExport('Export emails without a paid plan','/admin/customer-emails','routine-pack-emails.txt'),load,report);
+  actions.append(makeExport('Export opted-in emails without a paid plan','/admin/news-emails','routine-pack-news-opt-in.txt'),makeExport('Export emails without a paid plan','/admin/customer-emails','routine-pack-emails.txt'),load);
+  accountBody.append(report);
  }
 }
 async function refreshStandard(force=false){
