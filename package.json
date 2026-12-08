@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "geoip-country": "5.0.202610240156",
-    "google-auth-library": "^9.15.1",
+    "google-auth-library": "^10.9.1",
     "nodemailer": "^10.6.3",
     "pg": "^8.13.3",
     "yauzl": "3.4.0",
