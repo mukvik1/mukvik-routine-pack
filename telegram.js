@@ -11,29 +11,31 @@ function createTelegramBot(settings, {pool, approveOrder, subscriptions = 'disab
   async function call(method, payload) {
     const result = await fetchImpl(endpoint + method, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)});
     const data = await result.json();
-    if(method==='editMessageText' && data.error_code===400 && data.description?.includes('message is not modified'))return;
+    if(data.error_code===400){
+      if(method==='editMessageText' && data.description?.includes('message is not modified'))return;
+      if(method==='answerCallbackQuery' && data.description?.includes('query is too old'))return;
+    }
     if (!result.ok || !data.ok) throw new Error('Telegram API request failed: ' + method);
     return data.result;
   }
-  const menu=[
-    [['💵 Баланс','balance'],['💳 Подписки','subscriptions']],
-    [['📊 Посещаемость','visits'],['💰 Общая статистика','stats']],
-    [['🛍 Заказы','orders'],['⏳ Ожидают','pending']],
-    [['🟢 Состояние','status'],['🧾 События','events']]
-  ].map(row=>row.map(([text,key])=>({text,callback_data:'panel:'+key})));
-  const send = (text, options = {}) => call('sendMessage',{chat_id:ownerId,text,disable_web_page_preview:true,...options});
-  function panel(messageId, removeLegacy=false){
-    return async (text,options={})=>{
-      const reply_markup={inline_keyboard:[...(options.reply_markup?.inline_keyboard||[]),...menu]};
-      if(!messageId && !removeLegacy)return send(text,{reply_markup});
-      if(!messageId){
-        // Telegram cannot remove a reply keyboard and attach inline buttons in one call.
-        const sent=await send(text,{reply_markup:{remove_keyboard:true}});
-        messageId=sent.message_id;
-        if(!messageId)return;
-      }
-      return call('editMessageText',{chat_id:ownerId,message_id:messageId,text,disable_web_page_preview:true,reply_markup});
-    };
+  const menu={
+    keyboard:[
+      ['💵 Баланс'],
+      ['💳 Подписки','📊 Посещаемость'],
+      ['🛍 История заказов','💰 Общая статистика'],
+      ['🟢 Состояние','🧾 События']
+    ].map(row=>row.map(text=>({text}))),
+    resize_keyboard:true,is_persistent:true
+  };
+  const send = (text, options = {}) => call('sendMessage',{chat_id:ownerId,text,disable_web_page_preview:true,reply_markup:menu,...options});
+  // Only messages with inline controls can be edited. Never follow a successful
+  // keyboard send with an edit: a rejected edit used to replay the entire update.
+  function panel(messageId){
+    if(!messageId)return send;
+    return (text,options={})=>call('editMessageText',{
+      chat_id:ownerId,message_id:messageId,text,disable_web_page_preview:true,
+      reply_markup:options.reply_markup||{inline_keyboard:[]}
+    });
   }
   const statusLabels=Object.freeze({awaiting_manual_review:'ожидает проверки оплаты',approved:'подтверждён',cancelled:'отменён',refunded:'возврат'});
   const eventLabels=Object.freeze({order_created:'создан заказ',manual_approved:'открыт доступ',monobank_paid:'Monobank подтвердил оплату, доступ открыт',monobank_reversed:'Monobank сообщил о возврате, доступ закрыт',download_started:'начата загрузка',registered:'подтверждена регистрация',subscription_paid:'оплачена подписка',cart_updated:'изменена корзина'});
@@ -145,7 +147,8 @@ function createTelegramBot(settings, {pool, approveOrder, subscriptions = 'disab
       const days=['0','1','7','30'].includes(arg)?Number(arg):0;
       return send(await require('./analytics').report(pool,days),{reply_markup:{inline_keyboard:[[{text:'Сегодня',callback_data:'visits:1'},{text:'7 дней',callback_data:'visits:7'},{text:'30 дней',callback_data:'visits:30'}],[{text:'За всё время',callback_data:'visits:0'}]]}});
     }
-    if(name==='/start'||name==='/help')return send('🎛 Панель владельца Routine Pack\n\n💵 /balance — подтверждённые оплаты за всё время\n💳 /subscriptions — оплаты и попытки оформить Pro / Ultra\n📊 /visits — посещаемость сайта\n🛍 /orders — последние заказы\n⏳ /pending — заказы, ожидающие оплаты\n/order UUID — подробности заказа\n💰 /stats — общая сводка по подпискам и сайту\n🟢 /status — состояние подключений\n🧾 /events — история событий\nПри оплате Monobank доступ открывается автоматически после подтверждения банка. Чек оформляйте вручную.');
+    if(name==='/start')return send('🎛 Routine Pack · выберите раздел внизу.');
+    if(name==='/help')return send('🎛 Панель владельца Routine Pack\n\n💵 /balance — подтверждённые оплаты за всё время\n💳 /subscriptions — оплаты и попытки оформить Pro / Ultra\n📊 /visits — посещаемость сайта\n🛍 /orders — последние заказы\n⏳ /pending — заказы, ожидающие оплаты\n/order UUID — подробности заказа\n💰 /stats — общая сводка по подпискам и сайту\n🟢 /status — состояние подключений\n🧾 /events — история событий\nПри оплате Monobank доступ открывается автоматически после подтверждения банка. Чек оформляйте вручную.');
     if(name==='/status') {
       const mailProvider=settings.MAIL_PROVIDER||'smtp';
       const mailKeys={resend:['RESEND_API_KEY'],gmail_api:['GMAIL_OAUTH_CLIENT_ID','GMAIL_OAUTH_CLIENT_SECRET','GMAIL_OAUTH_REFRESH_TOKEN'],smtp:['SMTP_HOST','SMTP_USER','SMTP_PASSWORD']}[mailProvider];
@@ -216,14 +219,14 @@ function createTelegramBot(settings, {pool, approveOrder, subscriptions = 'disab
     const claimed=await pool.query('INSERT INTO telegram_updates(update_id) VALUES($1) ON CONFLICT DO NOTHING RETURNING update_id',[update.update_id]);
     if(!claimed.rowCount)return reply(200);
     try {
-      if(message?.text)await command(message.text,panel(null,message.text==='/start'||!message.text.startsWith('/')));
+      if(message?.text)await command(message.text,send);
       if(callback) {
         await call('answerCallbackQuery',{callback_query_id:callback.id});
         const send=panel(callback.message?.message_id);
         const data=String(callback.data||'');
         const [action,id]=data.split(':');
         const subs=/^subs:(0|1|7|30):(all|active|overdue|cancelled):([0-9]{1,4})$/.exec(data);
-        if(action==='panel' && menu.some(row=>row.some(button=>button.callback_data===data)))await command('/'+id,send);
+        if(action==='panel' && ['balance','subscriptions','visits','stats','orders','pending','status','events'].includes(id))await command('/'+id,send);
         if(action==='balance' && /^\d{1,6}$/.test(id))await command('/balance '+id,send);
         if(subs)await showSubscriptions(send,subs[1],subs[2],Number(subs[3]));
         if((action==='visits'||action==='stats')&&['0','1','7','30'].includes(id))await command('/'+action+' '+id,send);
