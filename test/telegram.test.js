@@ -58,6 +58,19 @@ test('Telegram owner-only webhook, duplicate update, confirmation and approval',
   async function textCommand(id,value){
    return send({update_id:id,message:{from:{id:owner},chat:{id:owner},text:value}});
   }
+  const beforeStart=calls.length;
+  assert.equal((await textCommand(300,'/start')).status,200);
+  assert.equal((await textCommand(300,'/start')).status,200);
+  assert.deepEqual(calls.slice(beforeStart).map(c=>c.method),['sendMessage']);
+  const keyboard=calls.at(-1).body.reply_markup;
+  assert.equal(keyboard.is_persistent,true);
+  assert.deepEqual(keyboard.keyboard.map(row=>row.map(b=>b.text)),[
+    ['💵 Баланс'],['💳 Подписки','📊 Посещаемость'],
+    ['🛍 История заказов','💰 Общая статистика'],['🟢 Состояние','🧾 События']
+  ]);
+  assert.equal((await textCommand(301,'/balance')).status,200);
+  assert.match(calls.at(-1).body.text,/💵 Баланс/);
+  assert.equal(calls.length,beforeStart+2);
   assert.equal((await textCommand(6,'/help')).status,200);
   assert.equal((await textCommand(7,'/orders')).status,200);
   assert.equal((await textCommand(8,'/order '+order)).status,200);
@@ -67,7 +80,7 @@ test('Telegram owner-only webhook, duplicate update, confirmation and approval',
   const report=calls.at(-1).body;
   assert.equal((await textCommand(200,'💵 Баланс')).status,200);
   assert.match(calls.at(-1).body.text,/Итого: \$49\.00/);
-  assert.equal(calls.at(-1).body.reply_markup.inline_keyboard[1][0].text,'💵 Баланс');
+  assert.equal(calls.at(-1).body.reply_markup.inline_keyboard[0][0].callback_data,'balance:0');
   assert.match(report.text,/Сейчас активны: 1 \(Pro: 0, Ultra: 1\)/);
   assert.match(report.text,/buyer@example.test · Ultra · оплачено · доступ активен/);
   assert.equal(report.reply_markup.inline_keyboard[0][3].text,'✓ Всё время');
