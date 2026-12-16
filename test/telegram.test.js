@@ -10,6 +10,7 @@ test('Telegram owner-only webhook, duplicate update, confirmation and approval',
  const owner=123456789;
  const pool={query:async(sql,args)=>{
   if(sql.includes('telegram_updates')){if(pool.seen.has(args[0]))return {rowCount:0};pool.seen.add(args[0]);return {rowCount:1};}
+  if(sql.includes("'subscription' AS kind"))return {rows:[]};
   if(sql.includes('WITH bounds AS'))return {rows:[{
    registrations:3,started:2,errors:1,pro:0,ultra:1,active:1,pending:1,expired:0,paid:1,cancelled:0,
    items:[{email:'buyer@example.test',tier:'pro',state:'active',created_at:'2026-11-16T02:00:00Z'}]
@@ -64,6 +65,9 @@ test('Telegram owner-only webhook, duplicate update, confirmation and approval',
   assert.equal((await textCommand(10,'/status')).status,200);
   assert.equal((await textCommand(11,'💳 Подписки')).status,200);
   const report=calls.at(-1).body;
+  assert.equal((await textCommand(200,'💵 Баланс')).status,200);
+  assert.match(calls.at(-1).body.text,/Итого: \$49\.00/);
+  assert.equal(calls.at(-1).body.reply_markup.keyboard[0][0].text,'💵 Баланс');
   assert.match(report.text,/Сейчас активны: 1 \(Pro: 0, Ultra: 1\)/);
   assert.match(report.text,/buyer@example.test · Ultra · оплачено · доступ активен/);
   assert.equal(report.reply_markup.inline_keyboard[0][3].text,'✓ Всё время');

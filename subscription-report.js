@@ -76,7 +76,7 @@ module.exports = { readSubscriptionReport, subscriptionReport };
 
 const periods = {'1':'Сегодня', '7':'7 дней', '30':'30 дней', '0':'Всё время'};
 const views = {all:'История', active:'Активные', cancelled:'Отмены'};
-const pageSize = 6;
+const pageSize = 5;
 const fullDate = new Intl.DateTimeFormat('ru-RU', {
   timeZone:'Europe/Kyiv', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
 });
@@ -86,7 +86,7 @@ async function subscriptionDetail(pool, period='0', view='all', page=0) {
       SELECT CASE $1::int WHEN 0 THEN '-infinity'::timestamptz
         ELSE (date_trunc('day',now() AT TIME ZONE 'Europe/Kyiv')-make_interval(days=>($1::int-1))) AT TIME ZONE 'Europe/Kyiv' END AS since
     ), history AS (
-      SELECT s.id::text AS id,c.email,s.tier,s.created_at,s.first_paid_at,s.paid_until,s.cancelled_at,
+      SELECT s.id::text AS id,c.email,s.tier,s.created_at,s.first_paid_at,s.paid_until,s.cancelled_at,s.checked_at,s.checkout_expires_at,s.ultra_until,
         NULL::text AS error_code,
         CASE WHEN s.paid_until>now() AND s.cancelled_at IS NOT NULL THEN 'active_cancelled'
              WHEN s.paid_until>now() THEN 'active'
@@ -96,7 +96,7 @@ async function subscriptionDetail(pool, period='0', view='all', page=0) {
         greatest(s.created_at,s.first_paid_at,s.cancelled_at) AS activity_at
       FROM standard_subscriptions s JOIN customers c ON c.id=s.customer_id
       UNION ALL
-      SELECT 'error-'||e.id,c.email,e.tier,e.created_at,NULL,NULL,NULL,e.error_code,'error',e.created_at
+      SELECT 'error-'||e.id,c.email,e.tier,e.created_at,NULL,NULL,NULL,NULL,NULL,NULL,e.error_code,'error',e.created_at
       FROM subscription_checkout_errors e JOIN customers c ON c.id=e.customer_id
     ), page_rows AS (
       SELECT h.* FROM history h CROSS JOIN bounds b
@@ -134,8 +134,9 @@ async function subscriptionDetail(pool, period='0', view='all', page=0) {
   for(const r of items.slice(0,pageSize)){
     lines.push('',r.email.slice(0,254)+' · '+plan(r.tier)+' · '+labels[r.state],
       (r.state==='error'?'Ошибка: ':'Ссылка выдана: ')+fmt(r.created_at)+(r.error_code?' · '+r.error_code:''));
+    if(r.state!=='error')lines.push(...require('./payment-report').chargeLines(r,fmt));
+    if(new Date(r.ultra_until)>new Date())lines.push('Доплата за Ultra · доступ до '+fmt(r.ultra_until));
     if(r.first_paid_at)lines.push('Первая оплата подтверждена: '+fmt(r.first_paid_at));
-    else if(r.paid_until)lines.push('Оплата подтверждена · точная дата не записана');
     if(r.paid_until)lines.push('Доступ до: '+fmt(r.paid_until));
     if(r.cancelled_at)lines.push('Отмена: '+fmt(r.cancelled_at));
   }

@@ -14,7 +14,7 @@ function createTelegramBot(settings, {pool, approveOrder, subscriptions = 'disab
     if (!result.ok || !data.ok) throw new Error('Telegram API request failed: ' + method);
     return data.result;
   }
-  const menu={keyboard:[[{text:'💳 Подписки'},{text:'📊 Посещаемость'}],[{text:'🛍 История заказов'},{text:'💰 Общая статистика'}],[{text:'🟢 Состояние'},{text:'🧾 События'}]],resize_keyboard:true,is_persistent:true};
+  const menu={keyboard:[[{text:'💵 Баланс'}],[{text:'💳 Подписки'},{text:'📊 Посещаемость'}],[{text:'🛍 История заказов'},{text:'💰 Общая статистика'}],[{text:'🟢 Состояние'},{text:'🧾 События'}]],resize_keyboard:true,is_persistent:true};
   const send = (text, options = {}) => call('sendMessage',{chat_id:ownerId,text,disable_web_page_preview:true,reply_markup:menu,...options});
   const statusLabels=Object.freeze({awaiting_manual_review:'ожидает проверки оплаты',approved:'подтверждён',cancelled:'отменён',refunded:'возврат'});
   const eventLabels=Object.freeze({order_created:'создан заказ',manual_approved:'открыт доступ',monobank_paid:'Monobank подтвердил оплату, доступ открыт',monobank_reversed:'Monobank сообщил о возврате, доступ закрыт',download_started:'начата загрузка',registered:'подтверждена регистрация',subscription_paid:'оплачена подписка',cart_updated:'изменена корзина'});
@@ -32,6 +32,7 @@ function createTelegramBot(settings, {pool, approveOrder, subscriptions = 'disab
       await call('setMyCommands',{scope:{type:'chat',chat_id:ownerId},language_code:'ru',commands:[
         {command:'start',description:'Открыть панель владельца'},
         {command:'help',description:'Показать команды'},
+        {command:'balance',description:'💵 Баланс за всё время'},
         {command:'subscriptions',description:'💳 Подписки Pro и Ultra'},
         {command:'orders',description:'Последние заказы'},
         {command:'pending',description:'Заказы на проверке'},
@@ -113,15 +114,16 @@ function createTelegramBot(settings, {pool, approveOrder, subscriptions = 'disab
     return send(report.text,{reply_markup:report.reply_markup});
   }
   async function command(text) {
-    const shortcuts={'💳 Подписки':'/subscriptions','🛍 История заказов':'/orders','📊 Посещаемость':'/visits','🛍 Заказы':'/orders','⏳ Ожидают оплаты':'/pending','💰 Общая статистика':'/stats','🟢 Состояние':'/status','🧾 События':'/events'};
+    const shortcuts={'💵 Баланс':'/balance','💳 Подписки':'/subscriptions','🛍 История заказов':'/orders','📊 Посещаемость':'/visits','🛍 Заказы':'/orders','⏳ Ожидают оплаты':'/pending','💰 Общая статистика':'/stats','🟢 Состояние':'/status','🧾 События':'/events'};
     text=shortcuts[text]||text;
     const [name,arg]=(text||'').trim().split(/\s+/,2);
+    if(name==='/balance')return send(await require('./payment-report').balanceReport(pool));
     if(name==='/subscriptions')return showSubscriptions();
     if(name==='/visits'){
       const days=['0','1','7','30'].includes(arg)?Number(arg):0;
       return send(await require('./analytics').report(pool,days),{reply_markup:{inline_keyboard:[[{text:'Сегодня',callback_data:'visits:1'},{text:'7 дней',callback_data:'visits:7'},{text:'30 дней',callback_data:'visits:30'}],[{text:'За всё время',callback_data:'visits:0'}]]}});
     }
-    if(name==='/start'||name==='/help')return send('🎛 Панель владельца Routine Pack\n\n💳 /subscriptions — оплаты и попытки оформить Pro / Ultra\n📊 /visits — посещаемость сайта\n🛍 /orders — последние заказы\n⏳ /pending — заказы, ожидающие оплаты\n/order UUID — подробности заказа\n💰 /stats — общая сводка по подпискам и сайту\n🟢 /status — состояние подключений\n🧾 /events — история событий\nПри оплате Monobank доступ открывается автоматически после подтверждения банка. Чек оформляйте вручную.');
+    if(name==='/start'||name==='/help')return send('🎛 Панель владельца Routine Pack\n\n💵 /balance — подтверждённые оплаты за всё время\n💳 /subscriptions — оплаты и попытки оформить Pro / Ultra\n📊 /visits — посещаемость сайта\n🛍 /orders — последние заказы\n⏳ /pending — заказы, ожидающие оплаты\n/order UUID — подробности заказа\n💰 /stats — общая сводка по подпискам и сайту\n🟢 /status — состояние подключений\n🧾 /events — история событий\nПри оплате Monobank доступ открывается автоматически после подтверждения банка. Чек оформляйте вручную.');
     if(name==='/status') {
       const mailProvider=settings.MAIL_PROVIDER||'smtp';
       const mailKeys={resend:['RESEND_API_KEY'],gmail_api:['GMAIL_OAUTH_CLIENT_ID','GMAIL_OAUTH_CLIENT_SECRET','GMAIL_OAUTH_REFRESH_TOKEN'],smtp:['SMTP_HOST','SMTP_USER','SMTP_PASSWORD']}[mailProvider];
