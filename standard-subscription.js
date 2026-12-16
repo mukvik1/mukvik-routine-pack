@@ -247,6 +247,7 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
     const saved = await locked(user.id,async db=>{
       let row = await latest(db,user.id);
       if (!row?.paid_until || +new Date(row.paid_until)<=Date.now()) return false;
+      if (!row.cancelled_at && row.tier===tier) return true;
       if (!row.cancelled_at) {
         await api('edit',{subscriptionId:row.provider_id,action:'cancel'},'POST');
       }
@@ -495,10 +496,45 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
     if(req.method==='HEAD')return res.end();
     try{await pipeline(Readable.fromWeb(upstream.body),res);}catch{res.destroy();}
   }
+  // A missed webhook must not require the customer to log in. Monobank
+  // schedules charges. This worker can only read the existing mandate.
+  let syncing = false, cursor = null;
+  async function syncRenewals() {
+    if (syncing) return;
+    syncing = true;
+    try {
+      // Rotate past invalid records too, without marking failed reads checked.
+      const {rows} = await pool.query(`SELECT id,customer_id FROM standard_subscriptions
+        WHERE cancelled_at IS NULL AND paid_until <= now()
+          AND ($1::uuid IS NULL OR id > $1)
+          AND (checked_at IS NULL OR checked_at < now() -
+            CASE WHEN paid_until < now()-interval '7 days' THEN interval '6 hours'
+                 ELSE interval '10 minutes' END)
+        ORDER BY id LIMIT 5`, [cursor]);
+      cursor = rows.length===5 ? rows.at(-1).id : null;
+      let renewed=0, ended=0, unconfirmed=0;
+      for (const item of rows) {
+        try {
+          await locked(item.customer_id, async db => {
+            const row = await latest(db,item.customer_id);
+            if (!row || row.id!==item.id || row.cancelled_at || !row.paid_until ||
+                +new Date(row.paid_until)>Date.now() || +new Date(row.checked_at)>Date.now()-60000) return;
+            const updated = await reconcile(db,row);
+            if (+new Date(updated.paid_until)>Date.now()) renewed++;
+            else if (updated.cancelled_at) ended++;
+            else unconfirmed++;
+          });
+        } catch (error) {
+          console.error('Renewal status unavailable:',error.code||error.name);
+        }
+      }
+      if (rows.length) console.log('Renewal sync', {renewed,ended,unconfirmed});
+    } finally { syncing = false; }
+  }
   function cleanup() {
     return pool.query('DELETE FROM standard_download_tickets WHERE expires_at <= now()');
   }
-  return { status, checkout, cancel, callback, upgrade, upgradeCallback, chooseNext, ticket, libraryTicket, download, downloadFreePack, video, cleanup, catalog: {
+  return { syncRenewals, status, checkout, cancel, callback, upgrade, upgradeCallback, chooseNext, ticket, libraryTicket, download, downloadFreePack, video, cleanup, catalog: {
     slugs: [...entries.keys(), ...localArchives.keys()],
     freeSlugs: FREE_PACK_SLUGS.filter(slug=>entries.has(slug)),
     videoSlugs: [...entries.keys()].filter(slug => fullVideo(slug)),

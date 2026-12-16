@@ -194,6 +194,10 @@ function renderUpgradeOptions(section){
   }
   select.value=nextTier||'standard';
   const save=button(T('Save next plan'),async()=>{
+   if(!standardAccess.cancelled && select.value===baseTier){
+    accountStatus.textContent=T('Automatic renewal is already enabled.');
+    return;
+   }
    if(!confirm(T('Saving a plan turns off current auto-renewal. Confirm the next subscription in Monobank after your paid period ends.')))return;
    save.disabled=true;
    try{

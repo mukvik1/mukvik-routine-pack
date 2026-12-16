@@ -75,7 +75,7 @@ async function subscriptionReport(pool) {
 module.exports = { readSubscriptionReport, subscriptionReport };
 
 const periods = {'1':'Сегодня', '7':'7 дней', '30':'30 дней', '0':'Всё время'};
-const views = {all:'История', active:'Активные', cancelled:'Отмены'};
+const views = {all:'История', active:'Активные', overdue:'Истекли', cancelled:'Отмены'};
 const pageSize = 5;
 const fullDate = new Intl.DateTimeFormat('ru-RU', {
   timeZone:'Europe/Kyiv', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
@@ -102,6 +102,7 @@ async function subscriptionDetail(pool, period='0', view='all', page=0) {
       SELECT h.* FROM history h CROSS JOIN bounds b
       WHERE ($2='all' AND h.activity_at>=b.since)
         OR ($2='active' AND h.state IN ('active','active_cancelled'))
+        OR ($2='overdue' AND h.paid_until<=now() AND h.cancelled_at IS NULL)
         OR ($2='cancelled' AND h.cancelled_at IS NOT NULL AND h.cancelled_at>=b.since)
       ORDER BY CASE WHEN $2='cancelled' THEN h.cancelled_at ELSE h.activity_at END DESC,h.id DESC
       LIMIT 7 OFFSET $3
@@ -129,7 +130,7 @@ async function subscriptionDetail(pool, period='0', view='all', page=0) {
     'Сейчас ждут оплаты: '+summary.pending
   ];
   if(period!=='0')overview.push('Старые оплаты без точной даты видны в «Всё время».');
-  const lines=[...overview,'',views[view]+(view==='active'?' · на данный момент':' · '+periods[period])+' · стр. '+(page+1)+' · время Киева'];
+  const lines=[...overview,'',views[view]+(['active','overdue'].includes(view)?' · на данный момент':' · '+periods[period])+' · стр. '+(page+1)+' · время Киева'];
   if(!items.length)lines.push('Записей нет.');
   for(const r of items.slice(0,pageSize)){
     lines.push('',r.email.slice(0,254)+' · '+plan(r.tier)+' · '+labels[r.state],
@@ -138,6 +139,7 @@ async function subscriptionDetail(pool, period='0', view='all', page=0) {
     if(new Date(r.ultra_until)>new Date())lines.push('Доплата за Ultra · доступ до '+fmt(r.ultra_until));
     if(r.first_paid_at)lines.push('Первая оплата подтверждена: '+fmt(r.first_paid_at));
     if(r.paid_until)lines.push('Доступ до: '+fmt(r.paid_until));
+    if(r.state==='ended' && !r.cancelled_at)lines.push('⚠️ Продление не подтверждено · отмена не зафиксирована');
     if(r.cancelled_at)lines.push('Отмена: '+fmt(r.cancelled_at));
   }
   const button=(text,p,v,n=0)=>({text,callback_data:'subs:'+p+':'+v+':'+n});
