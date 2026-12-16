@@ -27,7 +27,7 @@ test('Telegram owner-only webhook, duplicate update, confirmation and approval',
  const config={TELEGRAM_ENABLED:'true',TELEGRAM_BOT_TOKEN:'123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef',TELEGRAM_WEBHOOK_SECRET:'very-secret-token-12345',TELEGRAM_ADMIN_CHAT_ID:String(owner),TELEGRAM_BOT_USERNAME:'Routinepack_bot',TELEGRAM_WEBHOOK_URL:'https://example.test/api/v2/telegram/webhook'};
  const bot=createTelegramBot(config,{pool,approveOrder:async id=>{granted.push(id);return {status:'approved'};},fetchImpl:async(url,options)=>{
   calls.push({method:url.split('/').at(-1),body:JSON.parse(options.body)});
-  return new Response(JSON.stringify({ok:true,result:url.endsWith('/getMe')?{username:'Routinepack_bot'}:true}),{status:200,headers:{'Content-Type':'application/json'}});
+  return new Response(JSON.stringify({ok:true,result:url.endsWith('/getMe')?{username:'Routinepack_bot'}:{message_id:71}}),{status:200,headers:{'Content-Type':'application/json'}});
  }});
  const server=http.createServer((req,res)=>bot.handle(req,res));
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -67,13 +67,22 @@ test('Telegram owner-only webhook, duplicate update, confirmation and approval',
   const report=calls.at(-1).body;
   assert.equal((await textCommand(200,'💵 Баланс')).status,200);
   assert.match(calls.at(-1).body.text,/Итого: \$49\.00/);
-  assert.equal(calls.at(-1).body.reply_markup.keyboard[0][0].text,'💵 Баланс');
+  assert.equal(calls.at(-1).body.reply_markup.inline_keyboard[1][0].text,'💵 Баланс');
   assert.match(report.text,/Сейчас активны: 1 \(Pro: 0, Ultra: 1\)/);
   assert.match(report.text,/buyer@example.test · Ultra · оплачено · доступ активен/);
   assert.equal(report.reply_markup.inline_keyboard[0][3].text,'✓ Всё время');
   assert.equal((await send(callback(12,'subs:30:cancelled:2'))).status,200);
   assert.match(calls.at(-1).body.text,/Отмены · 30 дней · стр. 3/);
-  const messages=calls.filter(x=>x.method==='sendMessage').map(x=>x.body.text);
+  const sentCount=calls.filter(x=>x.method==='sendMessage').length;
+  for(const [n,data] of ['panel:balance','balance:0','panel:subscriptions','subs:0:active:0','visits:7','stats:30'].entries()){
+    const update=callback(400+n,data);
+    update.callback_query.message.message_id=71;
+    assert.equal((await send(update)).status,200);
+    assert.equal(calls.at(-1).method,'editMessageText');
+    assert.equal(calls.at(-1).body.message_id,71);
+  }
+  assert.equal(calls.filter(x=>x.method==='sendMessage').length,sentCount);
+  const messages=calls.filter(x=>x.method==='sendMessage'||x.method==='editMessageText').map(x=>x.body.text);
   assert.ok(messages.some(x=>x.includes('Панель владельца Routine Pack')));
   assert.ok(messages.some(x=>x.includes('ожидает проверки оплаты')));
   assert.ok(messages.some(x=>x.includes('Покупатель: buyer@example.test')));

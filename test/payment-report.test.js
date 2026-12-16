@@ -24,3 +24,15 @@ test('all-time balance includes historical renewals, upgrades, purchases and one
   assert.equal(await balanceReport(pool),result);
   assert.match(await balanceReport({query:async()=>({rows:[]})}),/Итого: \$49\.00/);
 });
+
+test('balance pages show payer and Kyiv periods separately from confirmation and keep totals',async()=>{
+  const {balancePage}=require('../payment-report');
+  const pool={query:async()=>({rows:[{...sub,email:'buyer@example.test',confirmed:'2026-02-02T10:00Z',paid_until:'2026-07-31T23:45Z'}]})};
+  const first=await balancePage(pool);
+  assert.match(first.text,/buyer@example\.test\nPro · продление №5/);
+  assert.match(first.text,/01\.07\.2026, 02:45 — 01\.08\.2026, 02:45/);
+  assert.equal(first.reply_markup.inline_keyboard[0].at(-1).callback_data,'balance:1');
+  const last=await balancePage(pool,1);
+  assert.match(last.text,/Подтверждение: 02\.02\.2026, 12:00/);
+  for(const page of [first,last])assert.match(page.text,/Итого: \$139\.00/);
+});
