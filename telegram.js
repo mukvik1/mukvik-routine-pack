@@ -199,7 +199,7 @@ function createTelegramBot(settings, {pool, approveOrder, subscriptions = 'disab
         await call('answerCallbackQuery',{callback_query_id:callback.id});
         const data=String(callback.data||'');
         const [action,id]=data.split(':');
-        const subs=/^subs:(0|1|7|30):(all|active|cancelled):([0-9]{1,4})$/.exec(data);
+        const subs=/^subs:(0|1|7|30):(all|active|overdue|cancelled):([0-9]{1,4})$/.exec(data);
         if(subs)await showSubscriptions(subs[1],subs[2],Number(subs[3]));
         if((action==='visits'||action==='stats')&&['0','1','7','30'].includes(id))await command('/'+action+' '+id);
         if(orderIdPattern.test(id||'')&&action==='view')await showOrder(id);

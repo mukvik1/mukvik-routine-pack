@@ -621,6 +621,7 @@ function createCommerce(settings=process.env,overrides={}){
   }
  }
  const timer=setInterval(()=>{
+  standard?.syncRenewals().catch(error=>console.error('Renewal sync unavailable:',error.code||error.name));
   standard?.cleanup().catch(error=>console.error('Standard ticket cleanup unavailable:',error.code||error.name));
   flushNotifications().catch(error=>console.error('Notification delivery unavailable:',error.code||error.name||'error'));
   flushRegistrationEmails().catch(error=>console.error('Registration notification unavailable:',error.code||error.name||'error'));

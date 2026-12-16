@@ -19,6 +19,7 @@ function setup(adminEmail, manifest=packManifest, upgrades=false){
  const db = { release(){}, async query(sql,p=[]){
   if(sql==='BEGIN'||sql==='COMMIT'||sql==='ROLLBACK'||sql.startsWith('SELECT id FROM customers'))return {rows:[]};
   if(sql.startsWith('SELECT * FROM standard_subscriptions'))return {rows:state.row?[state.row]:[]};
+  if(sql.includes('ORDER BY id LIMIT 5'))return {rows:[state.row]};
   if(sql.startsWith('SELECT id,customer_id'))return {rows:state.row?.callback_hash===p[0]?[state.row]:[]};
   if(sql.startsWith('INSERT INTO standard_subscriptions')){
    const [id,customer_id,provider_id,callback_hash,checkout_url,amount_kop,created_at,checkout_expires_at,tier]=p;
@@ -307,4 +308,26 @@ test('a paid top-up grants Ultra only through the existing Pro period and next-p
  await subscription.status(refunded,user);
  assert.equal(refunded.data.tier,'standard');
  assert.equal(+refunded.data.paidUntil,+end);
+});
+
+test('missed renewal reconciles without charging or reactivating a cancelled mandate',async()=>{
+ const {state,subscription}=setup();
+ await subscription.checkout({},user,true);
+ const started=new Date(Date.now()-40*86400000);
+ state.row.created_at=started;
+ state.row.paid_until=paidThrough(started,1);
+ state.bankData={...bank(state.row),startDate:started.toISOString(),summary:{totalPaid:1,totalFailed:1}};
+ await subscription.syncRenewals();
+ assert.equal(+state.row.paid_until,+paidThrough(started,1));
+ state.row.checked_at=null;
+ state.bankData.summary.totalPaid=2;
+ await Promise.all([subscription.syncRenewals(),subscription.syncRenewals()]);
+ assert.equal(+state.row.paid_until,+paidThrough(started,2));
+ await subscription.chooseNext({},user,'standard');
+ assert.equal(state.row.cancelled_at,undefined);
+ state.row.cancelled_at=new Date();
+ state.row.checked_at=null;
+ state.row.paid_until=paidThrough(started,1);
+ await subscription.syncRenewals();
+ assert.deepEqual(state.requests.map(x=>x.path),['create','status','status']);
 });
