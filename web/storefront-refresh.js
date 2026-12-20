@@ -235,7 +235,8 @@
   const mediaSlugs = new Set(routineMedia.map(routine => routine.slug));
   const coverPath = slug => '/assets/routine-covers/' + slug + '.jpg';
   const previewPath = slug => '/assets/routine-previews-v3/' + slug;
-  const freePackSlugs = new Set(['routine-04','routine-06']);
+  const freePackSlugs = new Set(['routine-04','routine-06',
+    ...newRoutines.filter(routine => routine.tier === 'free').map(routine => routine.slug)]);
   const ultraRoutines = new Set(['routine-03','routine-05','call-me-maybe-poker-face', ...newRoutines.filter(routine => routine.tier === 'pro').map(routine => routine.slug)]);
   const tierFor = id => freePackSlugs.has(id)?'free':ultraRoutines.has(id)?'pro':'standard';
   const badgeFor = tier => '<span class="rp-routine-tier rp-routine-tier-'+tier+'">'+({free:'Free',standard:'Pro',pro:'Ultra'})[tier]+'</span>';

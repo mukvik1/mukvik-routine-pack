@@ -219,7 +219,7 @@ test('verified admin can audit an archive without a subscription; a matching unv
 
 test('verified Free members can download and request original video for the reclassified routines',async()=>{
  const {subscription:s}=setup(null,[{...packManifest[0],slug:'routine-04'}]);
- assert.deepEqual(s.catalog.freeSlugs,['routine-04']);
+ assert.deepEqual(s.catalog.freeSlugs,['routine-04','jingle-bells-solomun','mozart-still-dre']);
  const denied={};await s.ticket(denied,{id:user.id},'routine-04',true);assert.equal(denied.status,403);
  const video={};await s.ticket(video,user,'routine-04',true);assert.equal(video.status,200);
  assert.match(video.data.url,/\/standard\/video\//);
@@ -330,4 +330,40 @@ test('missed renewal reconciles without charging or reactivating a cancelled man
  state.row.paid_until=paidThrough(started,1);
  await subscription.syncRenewals();
  assert.deepEqual(state.requests.map(x=>x.path),['create','status','status']);
+});
+
+test('nine new routines have separate audio archives and the requested access tiers',async()=>{
+ const tiers={
+  free:['jingle-bells-solomun','mozart-still-dre'],
+  standard:['yeah-one-dance','loco-loco-go-loco','jump-around-everybody','vidrado-em-voce-gasolina'],
+  pro:['runaway-dtmf','somebody-take-a-look-around','uptown-funk-billie-jean']
+ };
+ const seen=new Set();
+ for(const [tier,slugs] of Object.entries(tiers))for(const slug of slugs){
+  const {state,subscription:s}=setup();
+  const item=require('../config/routine-media.json').find(r=>r.slug===slug);
+  assert.equal(item.tier,tier);
+  assert.equal(item.files.length,2);
+  assert.equal(s.catalog.freeSlugs.includes(slug),tier==='free');
+  assert.equal(s.catalog.proSlugs.includes(slug),tier==='pro');
+  assert.ok(s.catalog.videoSlugs.includes(slug));
+  for(const id of [item.videoId,...item.files.map(f=>f.fileId)]){
+   assert.ok(id&&!seen.has(id));seen.add(id);
+  }
+  const free={};await s.ticket(free,user,slug);
+  assert.equal(free.status,tier==='free'?200:403);
+  state.row={customer_id:user.id,tier:'standard',paid_until:new Date(Date.now()+60000)};
+  const pro={};await s.ticket(pro,user,slug);
+  assert.equal(pro.status,tier==='pro'?403:200);
+  state.row.tier='pro';
+  const ultra={};await s.ticket(ultra,user,slug);
+  assert.equal(ultra.status,200);
+  const response=new PassThrough(),chunks=[];
+  response.on('data',chunk=>chunks.push(chunk));
+  response.writeHead=status=>{response.status=status;};
+  await s.download(response,ultra.data.url.split('/').at(-1));
+  assert.equal(response.status,200);
+  assert.deepEqual(state.events.map(url=>new URL(url).pathname.split('/').at(-1)),item.files.map(f=>f.fileId));
+  assert.ok(item.files.every(f=>/\.(mp3|aif)$/i.test(f.name)&&Buffer.concat(chunks).includes(Buffer.from(f.name))));
+ }
 });
