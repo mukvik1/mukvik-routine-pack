@@ -272,6 +272,7 @@
     ...freeRoutines.map(([title,slug])=>[slug,[title,freePath(slug)]])
   ]);
   const mixedOrder = [
+    ...newRoutines.map(({slug}) => slug).reverse(),
     'work-it-x-candy-shop','get-right-x-just-a-lil-bit',
     'temperature-maad-city','pyhu-shik-shak-shok',
     'whos-that-girl-drop-it-like-its-hot','shut-up-shut-up-and-let-me-go',
@@ -283,7 +284,6 @@
     'yeah-la-vida-es-un-carnaval','levitation-cant-stop-rompe',
     'one-more-time','i-know-you-want-me-chandelier'
   ];
-  newRoutines.forEach(({slug}, index) => mixedOrder.splice(1 + index * 4, 0, slug));
   const routinePages = mixedOrder.map(slug=>pages.get(slug));
   function addFreeRoutines(grid) {
     for (const [index,[title,slug]] of freeRoutines.entries()) {
