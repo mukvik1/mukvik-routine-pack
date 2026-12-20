@@ -27,7 +27,7 @@ async function importRoutineMedia(settings, root = path.join(__dirname, '..', 'w
   let next = 0;
   await Promise.all(Array.from({length: 3}, async () => {
     while (next < routines.length) {
-      const { slug, videoId, files = [] } = routines[next++];
+      const { slug, videoId, tier, files = [] } = routines[next++];
       const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'routine-media-'));
       try {
         for (const { fileId } of files) {
@@ -68,7 +68,8 @@ async function importRoutineMedia(settings, root = path.join(__dirname, '..', 'w
           '-vf', "scale=w='min(iw,1280)':h='min(ih,1280)':force_original_aspect_ratio=decrease:force_divisible_by=2", '-q:v', '2',
           '-update', '1', privatePoster], 30000);
         await fs.copyFile(privatePoster, path.join(coverRoot, slug + '.jpg'));
-        await encodePaidPreview(fullVideo,video);
+        if (tier === 'free') await fs.copyFile(fullVideo, video);
+        else await encodePaidPreview(fullVideo,video);
         await ffmpeg(['-ss', '1', '-i', video, '-frames:v', '1', '-q:v', '2', '-update', '1', path.join(destination, slug + '.jpg')], 30000);
         console.log('Imported routine preview: ' + slug);
       } catch (error) {
