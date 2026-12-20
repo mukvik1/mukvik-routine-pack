@@ -2292,3 +2292,9 @@ html body.rp-premium .store-user-entries button + button {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Reserve the checkout action before the catalog request completes. */
+html body.rp-premium .rp-plan-offer > .rp-plan-pending {
+  min-height: 48px;
+  align-content: center;
+}

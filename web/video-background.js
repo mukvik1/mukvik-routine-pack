@@ -42,8 +42,13 @@
  const sync=()=>{if(!ready||reduced.matches||connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType)||document.hidden||!visible){video.pause();return;}video.muted=true;if(!video.getAttribute('src'))video.src=video.dataset.backgroundSrc;video.play().catch(()=>{});};
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);connection?.addEventListener('change',sync);
  if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();});observer.observe(layer);}
- const allowPlayback=()=>{ready=true;sync();};
- allowPlayback();
+ const allowPlayback = () => {
+   const start = () => { ready = true; sync(); };
+   if ('requestIdleCallback' in window) requestIdleCallback(start, {timeout: 1000});
+   else setTimeout(start, 0);
+ };
+ if (document.readyState === 'complete') allowPlayback();
+ else window.addEventListener('load', allowPlayback, {once: true});
  // Keep the video document alive while each page retains its own scripts and account flow.
  const initialURL=location.href,initialTitle=document.title;let frame=null,pending=null,initialScroll=0;
  const allowed=url=>url.origin===location.origin && /^\/(?:price|routines(?:\/[a-z0-9-]+)?|free(?:\/[a-z0-9-]+)?|about|account|legal\/(?:seller|privacy|terms|refunds|delivery))?\/?$/.test(url.pathname);

@@ -40,11 +40,12 @@
 
   if(!document.querySelector('link[href^="/storefront-design.css"]')){
     const design=document.createElement('link');
-    design.rel='stylesheet';design.href='/storefront-design.css?v=8';
+    design.rel='stylesheet';design.href='/storefront-design.css?v=9';
     document.head.append(design);
   }
   document.querySelectorAll('.rp-wordmark,.rp-footer-brand').forEach(mark=>mark.remove());
   for(const logo of document.querySelectorAll('.site-header .logo-wrap,footer>a:has(img)')){
+    if (logo.querySelector('img.rp-dj-brand')) continue;
     const image=document.createElement('img');
     image.src='/assets/dj-tools-logo.webp';image.alt='DJ Tools';
     image.width=600;image.height=240;image.className='rp-dj-brand';
@@ -66,12 +67,12 @@
   function plan(home, detail = false) {
     const heading = home || detail ? 'h2' : 'h1';
     const offer = (tier, name, price, description) =>
-      '<div class="rp-plan-offer rp-offer-' + tier + '" hidden data-plan-tier="' + tier + '"><p class="rp-plan-name">' + name + '</p><span class="rp-plan-edition">' + (tier==='pro'?'FULL LIBRARY':'ESSENTIALS') + '</span>' +
+      '<div class="rp-plan-offer rp-offer-' + tier + '"' + (headerToken ? ' hidden' : '') + ' data-plan-tier="' + tier + '"><p class="rp-plan-name">' + name + '</p><span class="rp-plan-edition">' + (tier==='pro'?'FULL LIBRARY':'ESSENTIALS') + '</span>' +
       '<p class="rp-plan-price">$' + price + ' <small>/ month</small></p><p class="rp-plan-rate-note">Same price on renewal.</p><p>' + description + '</p>' +
       '<ul class="rp-plan-features"><li>' + (tier === 'pro' ? 'All Pro routines plus ' + tierCounts.pro + ' Ultra routines' : tierCounts.standard + ' Pro routines') +
       '</li><li>Video previews</li><li>Downloads with an active subscription</li></ul>' +
       '<div class="rp-plan-pending" role="status">Checking availability…</div></div>';
-    const free = '<div class="rp-plan-offer rp-offer-free" hidden><p class="rp-plan-name">Free</p><span class="rp-plan-edition">FREE ROUTINES</span>' +
+    const free = '<div class="rp-plan-offer rp-offer-free"' + (headerToken ? ' hidden' : '') + '><p class="rp-plan-name">Free</p><span class="rp-plan-edition">FREE ROUTINES</span>' +
       '<p class="rp-plan-price">$0</p><p>Get started with the free routines.</p>' +
       '<ul class="rp-plan-features"><li>' + tierCounts.free + ' free routines</li><li>Video previews</li><li>Downloads with a free account</li></ul>' +
       '<a class="store-button" href="/routines/#free-routines">Browse free routines</a></div>';
@@ -190,7 +191,10 @@
       preview.querySelectorAll('[data-video]').forEach(choice=>{
         const tile=document.createElement('button');tile.type='button';
         tile.setAttribute('aria-label','Play performance '+choice.dataset.video);
-        tile.append(choice.querySelector('img').cloneNode(true));
+        const thumbnail = choice.querySelector('img').cloneNode(true);
+        thumbnail.loading = 'lazy';
+        thumbnail.decoding = 'async';
+        tile.append(thumbnail);
         tile.addEventListener('click',()=>{
           player.poster=choice.dataset.videoPoster||'/assets/videos/poster-'+choice.dataset.video+'.jpg';
           player.src=choice.dataset.videoSrc||'/assets/videos/video-'+choice.dataset.video+'.mp4';
@@ -199,15 +203,7 @@
         gallery.append(tile);
       });
       performances.append(gallery);preview.remove();
-      const featuredMedia='/assets/free-videos/work-it-x-candy-shop';
-      hero.classList.add('rp-hero-featured');
-      hero.insertAdjacentHTML('beforeend', `<section class="rp-featured-routine" aria-labelledby="rp-featured-title">
-        <div class="rp-featured-copy">
-          <h2 id="rp-featured-title">Work It × Candy Shop</h2>
-          <a href="/free/work-it-x-candy-shop/" data-i18n="Open free routine">Open free routine</a>
-        </div>
-        <video controls playsinline preload="none" poster="${featuredMedia}.jpg" src="${featuredMedia}.mp4" aria-labelledby="rp-featured-title"></video>
-      </section>`);
+
     }
     if(actions) actions.innerHTML='<a class="rp-get-started" href="/routines/">Get Started</a>';
     const brands = [
@@ -215,7 +211,7 @@
       ['VirtualDJ', 'virtualdj-white.svg'], ['TRAKTOR', 'traktor.svg'],
       ['djay by Algoriddim', 'djay-official.png']
     ];
-    const logos = () => brands.map(([name, file]) => '<img src="/assets/software/' + file + '" alt="' + name + '" loading="eager" decoding="async">').join('');
+    const logos = () => brands.map(([name, file]) => '<img src="/assets/software/' + file + '" alt="' + name + '" loading="lazy" decoding="async">').join('');
     const softwareAnchor=hero.querySelector('.rp-featured-routine')||hero.querySelector('.rp-hero-copy');
     softwareAnchor?.insertAdjacentHTML('afterend', '<section class="rp-software" aria-label="DJ software: rekordbox, Serato, VirtualDJ, Traktor and djay by Algoriddim"><div class="rp-ticker"><div class="rp-logo-group">' + logos() + '</div></div></section>');
     document.querySelector('main.rp-home')?.insertAdjacentHTML('beforeend', '<section class="rp-author"><img src="/assets/mukvik-live.jpg" width="1280" height="851" alt="Mukvik performing a DJ set in a club" loading="lazy" decoding="async"><div><p>BEHIND THE ROUTINES</p><p>I’m Mukvik, an open-format DJ and producer from Kyiv. I build routines around wordplay, tone play and transitions across hip-hop, R&amp;B, pop and club music.</p><a href="/about/">More about Mukvik →</a></div></section>');
