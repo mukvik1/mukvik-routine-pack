@@ -467,3 +467,28 @@ main[tabindex="-1"]:focus { outline: none; }
 .rp-legal-group .legal-links{justify-content:center}
 .social-links a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .rp-social-icon{display:block;flex:none;width:20px;height:20px;fill:currentColor}
+
+@media (min-width: 1024px) {
+  .rp-unified-detail > .rp-catalogue-back {
+    position: absolute;
+    top: 20px;
+    inset-inline-start: 20px;
+    margin: 0;
+    z-index: 2;
+  }
+  .rp-unified-detail > .rp-catalogue-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 18px;
+    border: 1px solid var(--rp-line, #40506a);
+    border-radius: 999px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .rp-catalogue-back a::before { content: "←"; font-size: 20px; }
+  [dir="rtl"] .rp-catalogue-back a::before { content: "→"; }
+  .rp-catalogue-back a:is(:hover, :focus-visible) { border-color: #78a6ff; color: #9dbfff; }
+}
