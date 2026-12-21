@@ -267,9 +267,9 @@
   const paidPath = slug => '/routines/' + slug + '/';
   const freePath = slug => '/free/' + slug + '/';
   const pages = new Map([
-    ...packRoutines.map(([title,,slug])=>[slug,[title,paidPath(slug)]]),
-    ...otherRoutines.map(([title,slug])=>[slug,[title,paidPath(slug)]]),
-    ...freeRoutines.map(([title,slug])=>[slug,[title,freePath(slug)]])
+    ...packRoutines.map(([title,id,slug])=>[slug,[title,paidPath(slug),tierFor(id)]]),
+    ...otherRoutines.map(([title,slug])=>[slug,[title,paidPath(slug),tierFor(slug)]]),
+    ...freeRoutines.map(([title,slug])=>[slug,[title,freePath(slug),'free']])
   ]);
   const mixedOrder = [
     ...newRoutines.map(({slug}) => slug).reverse(),
@@ -304,13 +304,26 @@
     }
     grid.prepend(ordered);
   }
+  const catalogueKey = 'rp_catalogue_view_v1';
+  function readCatalogueView() {
+    try {
+      return JSON.parse(sessionStorage.getItem(catalogueKey)) || {};
+    } catch {
+      return {};
+    }
+  }
+
   function addRoutinePager(section) {
+    const {tier} = readCatalogueView();
+    const sequence = tier === section.dataset.detailTier
+      ? routinePages.filter(([, , pageTier]) => pageTier === tier)
+      : routinePages;
     const path=location.pathname.replace(/\/?$/,'/');
-    const position=routinePages.findIndex(([,href])=>href===path);
+    const position=sequence.findIndex(([,href])=>href===path);
     if(position<0)return;
     const pager=document.createElement('nav');pager.className='rp-routine-pager';pager.setAttribute('aria-label','Browse routines');
     for(const [offset,side] of [[-1,'previous'],[1,'next']]){
-      const [title,href]=routinePages[(position+offset+routinePages.length)%routinePages.length];
+      const [title,href]=sequence[(position+offset+sequence.length)%sequence.length];
       const link=document.createElement('a');link.className='rp-routine-pager-'+side;link.href=href;
       link.setAttribute('aria-label',(offset<0?'Previous routine: ':'Next routine: ')+title);
       const direction=document.createElement('span');direction.className='rp-pager-direction';direction.textContent=offset<0?'← Previous':'Next →';
@@ -357,6 +370,7 @@
     if(!heading)return;
     const video=section.querySelector('video');
     const crumb=document.createElement('p');
+    crumb.className='rp-catalogue-back';
     crumb.innerHTML='<a href="/routines/">Routines</a>';
     section.className='routine-detail-panel rp-unified-detail';
     section.closest('main')?.classList.add('routine-detail-main');
@@ -430,9 +444,7 @@
     const empty=grid.nextElementSibling;
     const search=controls.querySelector('input');
     const buttons=[...controls.querySelectorAll('[data-tier]')];
-    const key='rp_catalogue_view_v1';
-    let saved={};
-    try { saved=JSON.parse(sessionStorage.getItem(key))||{}; } catch {}
+    const saved = readCatalogueView();
     let tier=buttons.some(button=>button.dataset.tier===saved.tier)?saved.tier:'all';
     search.value=typeof saved.search==='string'?saved.search:'';
     const normalize=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
@@ -442,7 +454,7 @@
       tier:['free','standard','pro'].find(value=>card.querySelector('.rp-routine-tier-'+value))
     }));
     const remember=()=>{
-      try { sessionStorage.setItem(key,JSON.stringify({tier,search:search.value,scroll:window.scrollY})); } catch {}
+      try { sessionStorage.setItem(catalogueKey,JSON.stringify({tier,search:search.value,scroll:window.scrollY})); } catch {}
     };
     const render=()=>{
       const words=normalize(search.value).split(' ').filter(Boolean);
