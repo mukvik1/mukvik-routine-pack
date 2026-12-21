@@ -315,8 +315,10 @@
 
   function addRoutinePager(section) {
     const {tier} = readCatalogueView();
-    const sequence = tier === section.dataset.detailTier
-      ? routinePages.filter(([, , pageTier]) => pageTier === tier)
+    const tierOrder = ['free', 'standard', 'pro'];
+    // Keep the grouped sequence after crossing into another tier.
+    const sequence = tierOrder.includes(tier)
+      ? tierOrder.flatMap(group => routinePages.filter(([, , pageTier]) => pageTier === group))
       : routinePages;
     const path=location.pathname.replace(/\/?$/,'/');
     const position=sequence.findIndex(([,href])=>href===path);
