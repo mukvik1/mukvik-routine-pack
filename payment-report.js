@@ -2,7 +2,7 @@
 
 const {paidThrough} = require('./standard-subscription');
 // Historical subscription prices in USD cents, independent of today's FX.
-const monthlyCents = tier => tier === 'pro' ? 2500 : 1500;
+const monthlyCents = row => row.cents ?? (row.tier === 'pro' ? 2500 : 1500);
 const externalCents = 4900; // One external payment, never written back on refresh.
 const usd = cents => '$' + (cents / 100).toFixed(2);
 
@@ -31,7 +31,7 @@ function chargeLines(row, fmt) {
   const count = paymentCount(row);
   const lines = [];
   if (count) {
-    lines.push('✅ Оплат: '+count+' × '+usd(monthlyCents(row.tier))+' = '+usd(count*monthlyCents(row.tier))+' · '+
+    lines.push('✅ Оплат: '+count+' × '+usd(monthlyCents(row))+' = '+usd(count*monthlyCents(row))+' · '+
       (count===1?'повторных списаний нет':'продлений: '+(count-1)));
   } else if (count===null) lines.push('⚠️ Оплата была · число продлений требует сверки');
   else if (row.first_paid_at) lines.push('⚠️ Была оплата, сейчас нет подтверждённого периода');
@@ -54,10 +54,10 @@ async function balancePage(pool, page=0) {
   });
   const {rows} = await pool.query(`
     SELECT 'subscription' AS kind,s.tier,s.created_at,s.checkout_expires_at,s.paid_until,
-           s.amount_kop,NULL::int AS cents,c.email,s.first_paid_at AS confirmed,s.id::text AS ref
+           s.amount_kop,s.amount_usd_cents AS cents,c.email,s.first_paid_at AS confirmed,s.id::text AS ref
       FROM standard_subscriptions s JOIN customers c ON c.id=s.customer_id WHERE s.paid_until IS NOT NULL
     UNION ALL
-    SELECT 'upgrade',NULL,i.created_at,NULL,i.period_end,i.amount_kop,NULL,c.email,NULL,i.invoice_id
+    SELECT 'upgrade',NULL,i.created_at,NULL,i.period_end,i.amount_kop,i.amount_usd_cents,c.email,NULL,i.invoice_id
       FROM standard_upgrade_invoices i JOIN standard_subscriptions s ON s.id=i.subscription_id
       JOIN customers c ON c.id=s.customer_id WHERE i.status='success'
     UNION ALL
@@ -70,7 +70,7 @@ async function balancePage(pool, page=0) {
       const timeline={};
       const count=paymentCount(row,timeline);
       if (count===null) uncertain++;
-      const price=monthlyCents(row.tier);
+      const price=monthlyCents(row);
       const plan={standard:'Pro',pro:'Ultra',legacy:'Прежний тариф'}[row.tier];
       add(row,row.confirmed||timeline.start,plan+' · первая оплата',price,
         'Подтверждение: '+fmt(row.confirmed)+(timeline.start?'\nНачало доступа: '+fmt(timeline.start):''));
@@ -90,8 +90,8 @@ async function balancePage(pool, page=0) {
       }
       // Prorated upgrades existed only at the historical rate of 47.
       else {
-        const amount=row.amount_kop < 46000 || new Date(row.created_at)<new Date('2026-11-27T00:00:00Z')
-        ? Math.round(row.amount_kop/47) : 1000;
+        const amount=row.cents ?? (row.amount_kop < 46000 || new Date(row.created_at)<new Date('2026-11-27T00:00:00Z')
+        ? Math.round(row.amount_kop/47) : 1000);
         upgrades+=amount;
         add(row,row.created_at,'Доплата за Ultra',amount,'Счёт создан: '+fmt(row.created_at)+' · доступ до '+fmt(row.paid_until));
       }

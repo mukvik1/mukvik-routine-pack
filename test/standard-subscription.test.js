@@ -22,8 +22,8 @@ function setup(adminEmail, manifest=packManifest, upgrades=false){
   if(sql.includes('ORDER BY id LIMIT 5'))return {rows:[state.row]};
   if(sql.startsWith('SELECT id,customer_id'))return {rows:state.row?.callback_hash===p[0]?[state.row]:[]};
   if(sql.startsWith('INSERT INTO standard_subscriptions')){
-   const [id,customer_id,provider_id,callback_hash,checkout_url,amount_kop,created_at,checkout_expires_at,tier]=p;
-   state.row={id,customer_id,provider_id,callback_hash,checkout_url,amount_kop,created_at,checkout_expires_at,tier};
+   const [id,customer_id,provider_id,callback_hash,checkout_url,amount_kop,created_at,checkout_expires_at,tier,amount_usd_cents]=p;
+   state.row={id,customer_id,provider_id,callback_hash,checkout_url,amount_kop,created_at,checkout_expires_at,tier,amount_usd_cents};
    return {rows:[]};
   }
   if(sql.startsWith('INSERT INTO customer_activity')){(state.notices??=[]).push(JSON.parse(p[1]));return {rowCount:1};}
@@ -42,8 +42,8 @@ function setup(adminEmail, manifest=packManifest, upgrades=false){
    return {rows:matches};
   }
   if(sql.startsWith('INSERT INTO standard_upgrade_invoices')){
-   const [id,subscription_id,period_end,amount_kop,invoice_id,checkout_url]=p;
-   state.invoices.push({id,subscription_id,period_end,amount_kop,invoice_id,checkout_url,status:'created'});
+   const [id,subscription_id,period_end,amount_kop,invoice_id,checkout_url,amount_usd_cents]=p;
+   state.invoices.push({id,subscription_id,period_end,amount_kop,invoice_id,checkout_url,amount_usd_cents,status:'created'});
    return {rows:[]};
   }
   if(sql.startsWith('UPDATE standard_upgrade_invoices')){
@@ -155,7 +155,8 @@ test('checkout requires consent, is reused, grants access only after bank paymen
 test('Ultra has its own billing amount; Pro cannot issue an Ultra download',async()=>{
  const pro=setup();
  await pro.subscription.checkout({},user,true,'pro');
- assert.equal(pro.state.requests[0].payload.amount,2500*USD_UAH_RATE);
+ assert.equal(pro.state.requests[0].payload.amount,3000*USD_UAH_RATE);
+ assert.equal(pro.state.row.amount_usd_cents,3000);
  const callback=pro.state.requests[0].payload.webHookUrls.chargeUrl.split('/').at(-1);
  pro.state.bankData={...bank(pro.state.row),summary:{totalPaid:1,totalFailed:0}};
  await pro.subscription.callback({},callback);
@@ -254,7 +255,7 @@ test('a paid top-up grants Ultra only through the existing Pro period and next-p
  const before={};
  await subscription.status(before,user);
  assert.equal(before.data.tier,'standard');
- assert.equal(before.data.upgrade.amountCents,1000);
+ assert.equal(before.data.upgrade.amountCents,1500);
  assert.equal(before.data.upgrade.amountKop,before.data.upgrade.amountCents*USD_UAH_RATE);
  const end=before.data.paidUntil;
  const tooLow={};

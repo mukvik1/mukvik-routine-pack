@@ -36,3 +36,14 @@ test('balance pages show payer and Kyiv periods separately from confirmation and
   assert.match(last.text,/Подтверждение: 02\.02\.2026, 12:00/);
   for(const page of [first,last])assert.match(page.text,/Итого: \$139\.00/);
 });
+
+test('the payment ledger distinguishes old Ultra renewals from newly priced purchases', async () => {
+  const result = await balanceReport({query:async()=>({rows:[
+    {...sub,tier:'pro',amount_kop:115000},
+    {...sub,tier:'pro',amount_kop:138000,cents:3000},
+    {kind:'upgrade',amount_kop:69000,cents:1500},
+  ]})});
+  assert.ok(result.includes('Первые оплаты: $55.00'));
+  assert.ok(result.includes('Доплаты за Ultra: $15.00'));
+  assert.ok(result.includes('Итого: $119.00'));
+});

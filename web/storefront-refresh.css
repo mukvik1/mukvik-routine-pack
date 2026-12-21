@@ -492,3 +492,10 @@ main[tabindex="-1"]:focus { outline: none; }
   [dir="rtl"] .rp-catalogue-back a::before { content: "→"; }
   .rp-catalogue-back a:is(:hover, :focus-visible) { border-color: #78a6ff; color: #9dbfff; }
 }
+
+.rp-plan-future-price {
+  font-size: .46em;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: .78;
+}

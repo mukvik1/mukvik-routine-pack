@@ -65,10 +65,10 @@
 
   function plan(home, detail = false) {
     const heading = home || detail ? 'h2' : 'h1';
-    const offer = (tier, name, price, description) =>
+    const offer = (tier, name, price, futurePrice, description) =>
       '<div class="rp-plan-offer rp-offer-' + tier + '" hidden data-plan-tier="' + tier + '"><p class="rp-plan-name">' + name + '</p><span class="rp-plan-edition">' + (tier==='pro'?'FULL LIBRARY':'ESSENTIALS') + '</span>' +
-      '<p class="rp-plan-price">$' + price + ' <small>/ month</small></p><p class="rp-plan-rate-note">Same price on renewal.</p><p>' + description + '</p>' +
-      '<ul class="rp-plan-features"><li>' + (tier === 'pro' ? 'All Pro routines plus ' + tierCounts.pro + ' Ultra routines' : tierCounts.standard + ' Pro routines') +
+      '<p class="rp-plan-price"><del class="rp-plan-future-price" title="Planned 2027 price">$' + futurePrice + '</del> $' + price + ' <small>/ month</small></p><p class="rp-plan-rate-note">Same price on renewal.</p><p>' + description + '</p>' +
+      '<ul class="rp-plan-features"><li>' + (tier === 'pro' ? 'All ' + (tierCounts.free + tierCounts.standard + tierCounts.pro) + ' routines' : tierCounts.standard + ' Pro routines') +
       '</li><li>Video previews</li><li>Downloads with an active subscription</li></ul>' +
       '<div class="rp-plan-pending" role="status">Checking availability…</div></div>';
     const free = '<div class="rp-plan-offer rp-offer-free" hidden><p class="rp-plan-name">Free</p><span class="rp-plan-edition">FREE ROUTINES</span>' +
@@ -78,8 +78,8 @@
     return '<section class="rp-plan rp-plan-tiers' + (home ? ' rp-plan-home' : '') + '" id="standard-plan" aria-labelledby="rp-plan-title">' +
       '<div class="rp-plan-copy"><p class="rp-plan-kicker">THE ROUTINE LIBRARY</p><' + heading + ' id="rp-plan-title" data-i18n="Choose your plan.">Choose your plan.</' + heading + '>' +
       '<p>Preview the routines and choose the downloads you want.</p></div>' +
-      offer('standard','Pro',15,'The essentials for your next set.') +
-      offer('pro','Ultra',25,'The full library, including Ultra exclusives.') + free + '</section>';
+      offer('standard','Pro',15,25,'The essentials for your next set.') +
+      offer('pro','Ultra',30,45,'The full library, including Ultra exclusives.') + free + '</section>';
   }
   const nav = document.querySelector('.site-header nav');
   if (nav) {

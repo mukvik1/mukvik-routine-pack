@@ -86,7 +86,7 @@ async function subscriptionDetail(pool, period='0', view='all', page=0) {
       SELECT CASE $1::int WHEN 0 THEN '-infinity'::timestamptz
         ELSE (date_trunc('day',now() AT TIME ZONE 'Europe/Kyiv')-make_interval(days=>($1::int-1))) AT TIME ZONE 'Europe/Kyiv' END AS since
     ), history AS (
-      SELECT s.id::text AS id,c.email,s.tier,s.created_at,s.first_paid_at,s.paid_until,s.cancelled_at,s.checked_at,s.checkout_expires_at,s.ultra_until,
+      SELECT s.id::text AS id,c.email,s.tier,s.created_at,s.first_paid_at,s.paid_until,s.cancelled_at,s.checked_at,s.checkout_expires_at,s.ultra_until,s.amount_usd_cents AS cents,
         NULL::text AS error_code,
         CASE WHEN s.paid_until>now() AND s.cancelled_at IS NOT NULL THEN 'active_cancelled'
              WHEN s.paid_until>now() THEN 'active'
@@ -96,7 +96,7 @@ async function subscriptionDetail(pool, period='0', view='all', page=0) {
         greatest(s.created_at,s.first_paid_at,s.cancelled_at) AS activity_at
       FROM standard_subscriptions s JOIN customers c ON c.id=s.customer_id
       UNION ALL
-      SELECT 'error-'||e.id,c.email,e.tier,e.created_at,NULL,NULL,NULL,NULL,NULL,NULL,e.error_code,'error',e.created_at
+      SELECT 'error-'||e.id,c.email,e.tier,e.created_at,NULL,NULL,NULL,NULL,NULL,NULL,NULL,e.error_code,'error',e.created_at
       FROM subscription_checkout_errors e JOIN customers c ON c.id=e.customer_id
     ), page_rows AS (
       SELECT h.* FROM history h CROSS JOIN bounds b
