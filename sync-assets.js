@@ -249,7 +249,7 @@ document.querySelectorAll('[data-cookie-settings]')`);
     }
     html=html.replace(/(video-background\.(?:js|css))\?[^"]*/g,'$1?v=20261208-routine-scroll');
     if(relativePath==='packs/index.html')html=html.replace('<strong>$49</strong>','<del data-pack-list-price hidden>$49</del><strong data-pack-current-price>$49</strong>');
-    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=62"><link rel="stylesheet" href="/storefront-design.css?v=8"><script defer src="/storefront-refresh.js?v=66"></script></head>');
+    html=html.replace('</head>','<link rel="stylesheet" href="/storefront-refresh.css?v=63"><link rel="stylesheet" href="/storefront-design.css?v=8"><script defer src="/storefront-refresh.js?v=67"></script></head>');
     bytes=Buffer.from(html);
   }
 
@@ -418,7 +418,7 @@ async function applyDesignToPages(directory=path.join(__dirname,'web')){
       html=html.replace(/(<div class="rp-hero-copy">)\s*<h1>[\s\S]*?<\/h1>/,
         '$1<h1><span data-i18n="Watch.">WATCH.</span><br><span data-i18n="Practice.">PRACTICE.</span><br><span data-i18n="Perform.">PERFORM.</span></h1><p class="rp-lead" data-i18n="Learn creative DJ routines with video lessons and downloadable audio.">Learn creative DJ routines with video lessons and downloadable audio.</p>');
     }
-    html=html.replace(/storefront-refresh\.js\?[^"']+/g,'storefront-refresh.js?v=66')
+    html=html.replace(/storefront-refresh\.js\?[^"']+/g,'storefront-refresh.js?v=67')
       .replace(/storefront-design\.css\?[^"']+/g,'storefront-design.css?v=8')
       .replace(/store-account\.js\?[^"']+/g,'store-account.js?v=20261208-account-style');
     await fs.writeFile(filename,html);
@@ -429,8 +429,8 @@ async function updatePricePage() {
   const homepage=await fs.readFile(path.join(__dirname,'web','index.html'),'utf8');
   const filename=path.join(__dirname,'web','price','index.html');
   let html=await fs.readFile(filename,'utf8');
-  html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=62')
-    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=66')
+  html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=63')
+    .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=67')
     .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261208-routine-scroll')
     .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=21')
     .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261208-account-style');

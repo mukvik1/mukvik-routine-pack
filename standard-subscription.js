@@ -26,7 +26,7 @@ const routineNames = new Map([
   ['i-know-you-want-me-chandelier','I Know You Want Me x Chandelier']
 ]);
 
-const PLAN_CENTS = Object.freeze({standard:1500,pro:2500});
+const PLAN_CENTS = Object.freeze({standard:1500,pro:3000});
 const FREE_PACK_SLUGS = Object.freeze(['routine-04','routine-06',
     ...addedRoutines.filter(routine => routine.tier === 'free').map(routine => routine.slug)]);
 const PRO_SLUGS = Object.freeze(['routine-03','routine-05','call-me-maybe-poker-face',
@@ -226,8 +226,8 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
       if (!/^[\w-]{5,128}$/.test(created?.invoiceId || '') || !isTrustedCheckoutUrl(created.pageUrl)) {
         throw Error('Unexpected Monobank upgrade checkout link.');
       }
-      await db.query(`INSERT INTO standard_upgrade_invoices(id,subscription_id,period_end,amount_kop,invoice_id,checkout_url)
-        VALUES($1,$2,$3,$4,$5,$6)`, [id,row.id,quote.until,quote.amountKop,created.invoiceId,created.pageUrl]);
+      await db.query(`INSERT INTO standard_upgrade_invoices(id,subscription_id,period_end,amount_kop,invoice_id,checkout_url,amount_usd_cents)
+        VALUES($1,$2,$3,$4,$5,$6,$7)`, [id,row.id,quote.until,quote.amountKop,created.invoiceId,created.pageUrl,quote.amountCents]);
       return {status:201,data:{checkoutUrl:created.pageUrl}};
     });
     return reply(res,result.status,result.data);
@@ -278,10 +278,11 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
     }
     const quote = upgradeQuote(row);
     if (quote) {
-      const {rows:[pending]} = await pool.query(`SELECT amount_kop FROM standard_upgrade_invoices
+      const {rows:[pending]} = await pool.query(`SELECT amount_kop,amount_usd_cents FROM standard_upgrade_invoices
         WHERE subscription_id=$1 AND period_end=$2 AND status='created'`,[row.id,row.paid_until]);
       if (pending) {
         quote.amountKop = pending.amount_kop;
+        quote.amountCents = pending.amount_usd_cents ?? 1000;
       }
     }
     return reply(res, 200, {
@@ -306,6 +307,7 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
       if (row && !row.cancelled_at) {
         if (!row.paid_until && +new Date(row.checkout_expires_at) > Date.now() && (!row.provider_status || ['created','pending'].includes(row.provider_status))) {
           if ((row.tier || 'legacy') !== tier) return {status:409,data:{error:'Cancel the pending subscription in your account before selecting another plan.'}};
+          if (row.amount_kop !== amount) return {status:409,data:{error:'Cancel the pending checkout in your account before starting at the current price.'}};
           return { status: 200, data: { checkoutUrl: row.checkout_url } };
         }
         row = await reconcile(db, row);
@@ -325,9 +327,9 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
         throw Object.assign(Error('Invalid subscription checkout response'), { code: 'STANDARD_CHECKOUT_INVALID' });
       }
       await db.query(`INSERT INTO standard_subscriptions
-        (id,customer_id,provider_id,callback_hash,checkout_url,amount_kop,created_at,checkout_expires_at,tier)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [id, user.id, created.subscriptionId, sha(callback), created.pageUrl, amount, started, new Date(+started + VALIDITY * 1000), tier]);
+        (id,customer_id,provider_id,callback_hash,checkout_url,amount_kop,created_at,checkout_expires_at,tier,amount_usd_cents)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [id, user.id, created.subscriptionId, sha(callback), created.pageUrl, amount, started, new Date(+started + VALIDITY * 1000), tier,PLAN_CENTS[tier]]);
       return { status: 201, data: { checkoutUrl: created.pageUrl } };
     });
     return reply(res, result.status, result.data);
