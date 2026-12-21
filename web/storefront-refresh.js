@@ -367,6 +367,42 @@
     actions.append(download,status);
     section.append(actions);
   }
+  function addPracticeGuide(section) {
+    const steps = [
+      ['💻', 'Download the tracks', 'On your computer, click Download on this routine and unpack the ZIP file.'],
+      ['🎛️', 'Load the tracks into your DJ software', 'Open Serato, rekordbox or your usual DJ software. Import the tracks and load them onto your decks.'],
+      ['📱', 'Watch on your phone or tablet', 'Sign in to the same Routine Pack account and open this routine’s lesson. The vertical 9:16 video is designed for phone viewing.'],
+      ['🎧', 'Follow along on your gear', 'Keep the lesson beside your controller or decks. Pause after each step and repeat it on your own equipment.']
+    ];
+
+    const guide = document.createElement('section');
+    guide.className = 'rp-practice-guide';
+    guide.setAttribute('aria-labelledby', 'practice-guide-title');
+
+    const heading = document.createElement('h2');
+    heading.id = 'practice-guide-title';
+    heading.textContent = heading.dataset.i18n = 'How to practice this routine';
+
+    const list = document.createElement('ol');
+    for (const [icon, title, description] of steps) {
+      const item = document.createElement('li');
+      const marker = document.createElement('span');
+      marker.className = 'rp-practice-icon';
+      marker.textContent = icon;
+      marker.setAttribute('aria-hidden', 'true');
+
+      const stepTitle = document.createElement('h3');
+      stepTitle.textContent = stepTitle.dataset.i18n = title;
+      const text = document.createElement('p');
+      text.textContent = text.dataset.i18n = description;
+
+      item.append(marker, stepTitle, text);
+      list.append(item);
+    }
+    guide.append(heading, list);
+    section.append(guide);
+  }
+
   function normalizeRoutineDetail(section,tier) {
     const heading=section.querySelector('h1');
     if(!heading)return;
@@ -391,6 +427,7 @@
     document.getElementById('follow-wall')?.remove();
     addRoutineActions(freeDetail,freeSlug,true);
     addRoutinePager(freeDetail);
+    addPracticeGuide(freeDetail);
   }
 
   function addPackRoutines(grid) {
@@ -557,6 +594,7 @@
         normalizeRoutineDetail(section,tier);
         addRoutineActions(section,slug,tier==='free');
         addRoutinePager(section);
+        addPracticeGuide(section);
       }
       main?.insertAdjacentHTML('beforeend',plan(false,true));
     }

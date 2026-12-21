@@ -499,3 +499,74 @@ main[tabindex="-1"]:focus { outline: none; }
   letter-spacing: 0;
   opacity: .78;
 }
+
+.rp-unified-detail > .rp-practice-guide {
+  margin: 32px auto 0;
+  padding-block-start: 28px;
+  border-block-start: 1px solid var(--rp-line, #404d65);
+  text-align: start;
+  text-transform: none;
+}
+
+.rp-practice-guide h2 {
+  margin: 0 0 20px;
+  font-size: clamp(22px, 3vw, 32px);
+  text-align: center;
+}
+
+.rp-practice-guide ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: practice-step;
+}
+
+.rp-practice-guide li {
+  padding: 16px;
+  border: 1px solid var(--rp-line, #404d65);
+  border-radius: 12px;
+  background: #101622;
+  counter-increment: practice-step;
+}
+
+.rp-practice-guide .rp-practice-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #a4c4ff;
+  font-size: 20px;
+}
+
+.rp-practice-icon::before {
+  content: counter(practice-step);
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #233b62;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rp-practice-guide h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.rp-practice-guide p {
+  margin: 0;
+  color: #c0ccdf;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 600px) {
+  .rp-practice-guide ol {
+    grid-template-columns: 1fr;
+  }
+}
