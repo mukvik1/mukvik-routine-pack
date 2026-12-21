@@ -85,7 +85,7 @@ async function download(relativePath) {
     bytes=Buffer.from(JSON.stringify(messages));
   }
   if(relativePath.endsWith('.html')){
-    bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/i18n\.js(?:\?[^"]*)?"/g,'src="/i18n.js?v=22"'));
+    bytes=Buffer.from(bytes.toString('utf8').replace(/src="\/i18n\.js(?:\?[^"]*)?"/g,'src="/i18n.js?v=23"'));
   }
   if (relativePath === 'index.html') {
     const html = bytes.toString('utf8');
@@ -432,7 +432,7 @@ async function updatePricePage() {
   html=html.replace(/storefront-refresh\.css\?v=\d+/, 'storefront-refresh.css?v=64')
     .replace(/storefront-refresh\.js\?v=\d+/, 'storefront-refresh.js?v=68')
     .replace(/(video-background\.(?:js|css))\?[^"]+/g,'$1?v=20261208-routine-scroll')
-    .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=22')
+    .replace(/i18n\.js\?v=\d+/, 'i18n.js?v=23')
     .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261208-account-style');
   if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=8"></head>');
   const consent=['cookie-consent','privacy'].map(id=>homepage.match(new RegExp('<(aside|dialog)\\b[^>]*id="'+id+'"[^>]*>[\\s\\S]*?</(?:aside|dialog)>'))?.[0]||'').join('');
