@@ -307,7 +307,8 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
       if (row && !row.cancelled_at) {
         if (!row.paid_until && +new Date(row.checkout_expires_at) > Date.now() && (!row.provider_status || ['created','pending'].includes(row.provider_status))) {
           if ((row.tier || 'legacy') !== tier) return {status:409,data:{error:'Cancel the pending subscription in your account before selecting another plan.'}};
-          if (row.amount_kop !== amount) return {status:409,data:{error:'Cancel the pending checkout in your account before starting at the current price.'}};
+          const pendingPrice = row.amount_usd_cents ?? (tier === 'pro' ? 2500 : 1500);
+          if (pendingPrice !== PLAN_CENTS[tier]) return {status:409,data:{error:'Cancel the pending checkout in your account before starting at the current price.'}};
           return { status: 200, data: { checkoutUrl: row.checkout_url } };
         }
         row = await reconcile(db, row);
