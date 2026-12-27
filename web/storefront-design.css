@@ -2292,3 +2292,8 @@ html body.rp-premium .store-user-entries button + button {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Ukrainian's longest hero word ("ПРАКТИКУЙТЕСЯ.") is wider than a phone at the shared size. */
+@media(max-width:760px){
+  html[lang="uk"] body.rp-premium .rp-home .rp-hero.rp-hero-featured > .rp-hero-copy h1{font-size:clamp(30px,11vw,72px)!important}
+}
