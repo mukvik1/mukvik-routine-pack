@@ -141,7 +141,7 @@
   for(const links of document.querySelectorAll('footer .legal-links')){
     if(location.pathname!=='/'){links.remove();continue;}
     const group=document.createElement('details');group.className='rp-legal-group';
-    const label=document.createElement('summary');label.textContent='Legal';
+    const label=document.createElement('summary');label.textContent='Legal';label.dataset.i18n='Legal';
     links.before(group);group.append(label,links);
   }
   const socialIcons={
@@ -169,7 +169,7 @@
     lead.textContent='Learn creative DJ routines with video lessons and downloadable audio.';
     lead.dataset.i18n=lead.textContent;actions.before(lead);
     const skills=document.createElement('ul');skills.className='rp-skills';
-    skills.innerHTML=['Tone Play','Wordplay','DJ Tricks','Creative Transitions'].map(skill=>'<li>'+skill+'</li>').join('');
+    skills.innerHTML=['Tone Play','Wordplay','DJ Tricks','Creative Transitions'].map(skill=>'<li data-i18n="'+skill+'">'+skill+'</li>').join('');
     actions.after(skills);
 
     document.querySelector('#lessons')?.remove();
