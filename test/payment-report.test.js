@@ -47,3 +47,14 @@ test('the payment ledger distinguishes old Ultra renewals from newly priced purc
   assert.ok(result.includes('Доплаты за Ultra: $15.00'));
   assert.ok(result.includes('Итого: $119.00'));
 });
+
+test('the owner bot ledger counts a $20 Pro subscription and its $10 Ultra top-up at the recorded prices', async () => {
+  const result = await balanceReport({query:async()=>({rows:[
+    {...sub,amount_kop:69000,cents:1500},
+    {...sub,amount_kop:92000,cents:2000},
+    {kind:'upgrade',amount_kop:46000,cents:1000},
+  ]})});
+  assert.ok(result.includes('Первые оплаты: $35.00'));
+  assert.ok(result.includes('Доплаты за Ultra: $10.00'));
+  assert.ok(result.includes('Итого: $94.00'));
+});
