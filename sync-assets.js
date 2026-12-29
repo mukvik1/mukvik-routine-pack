@@ -411,7 +411,7 @@ async function applyDesignToPages(directory=path.join(__dirname,'web')){
     html=html.replace(/video-background\.(js|css)\?[^"']+/g,'video-background.$1?v=20261208-routine-scroll');
     if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=9"></head>');
     // The Stage layer restyles the premium design, so it always loads last.
-    if(!html.includes('/storefront-stage.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-stage.css?v=2"></head>');
+    if(!html.includes('/storefront-stage.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-stage.css?v=4"></head>');
     html=html.replace(/<p\b[^>]*class="rp-editorial-kicker"[^>]*>[\s\S]*?<\/p>/g,'');
     if(filename!==path.join(__dirname,'web','index.html')){
       html=html.replace(/<nav\b[^>]*class="legal-links"[^>]*>[\s\S]*?<\/nav>/g,'');
@@ -442,7 +442,7 @@ async function updatePricePage() {
     .replace(/store-account\.js\?v=[^"]+/, 'store-account.js?v=20261208-account-style');
   if(!html.includes('/storefront-design.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-design.css?v=9"></head>');
     // The Stage layer restyles the premium design, so it always loads last.
-    if(!html.includes('/storefront-stage.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-stage.css?v=2"></head>');
+    if(!html.includes('/storefront-stage.css'))html=html.replace('</head>','<link rel="stylesheet" href="/storefront-stage.css?v=4"></head>');
   const consent=['cookie-consent','privacy'].map(id=>homepage.match(new RegExp('<(aside|dialog)\\b[^>]*id="'+id+'"[^>]*>[\\s\\S]*?</(?:aside|dialog)>'))?.[0]||'').join('');
   if(!html.includes('id="cookie-consent"'))html=html.replace('<script defer src="/i18n.js',consent+'<script defer src="/i18n.js');
   await fs.writeFile(filename,html);
