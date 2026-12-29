@@ -345,5 +345,10 @@ html:root body.rp-premium.rp-premium.rp-premium .rp-detail-controls>[role=status
   html:root body.rp-premium.rp-premium.rp-premium .rp-detail-controls>.store-button{flex:1 1 auto!important;min-height:52px!important;padding-inline:18px!important}
 }
 
+/* ---------- Routine page video: no outline ring, so Safari's own corner clipping cannot mismatch it ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-player-row video{border:0!important;outline:0!important;background:#000!important;object-fit:contain!important;border-radius:24px!important;display:block!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-player-row>:is(.rp-lock-media,.rp-card-media){border:0!important;background:#000!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-player-row>:is(.rp-lock-media,.rp-card-media)>video{width:100%!important;height:100%!important;margin:0!important}
+
 /* ---------- Plans: "month" stays whole ---------- */
 html:root body.rp-premium.rp-premium.rp-premium .rp-plan-price small{white-space:nowrap!important}

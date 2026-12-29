@@ -86,3 +86,8 @@ test('routine page buttons never break a label inside a word', () => {
   assert.match(css, /\.rp-detail-controls>\.store-button\{[^}]*white-space:nowrap!important/);
   assert.match(css, /\.rp-detail-controls\{[^}]*display:flex!important[^}]*width:auto!important/);
 });
+
+test('the routine page video carries no ring that could mismatch its rounded corners', () => {
+  const css = read('web/storefront-stage.css');
+  assert.match(css, /\.rp-routine-player-row video\{border:0!important[^}]*border-radius:24px!important/);
+});
