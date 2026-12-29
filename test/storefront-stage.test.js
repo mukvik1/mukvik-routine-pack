@@ -70,3 +70,13 @@ test('the hero headline uses exclamation marks and is translated everywhere', ()
     for (const key of ['Watch!', 'Practice!', 'Perform!']) assert.match(messages[key] || '', /[!！]$/, locale + ' ' + key);
   }
 });
+
+test('catalogue cards keep their height in Safari and plan prices show no slash', () => {
+  const css = read('web/storefront-stage.css');
+  // The row height must come from in-flow content: WebKit collapses rows sized only by aspect-ratio.
+  assert.match(css, /article\.standalone-routine:before\{[^}]*padding:177\.78% 0 0!important/);
+  assert.match(css, /\.rp-catalog-filters button\{[^}]*white-space:nowrap!important/);
+  const source = read('web/storefront-refresh.js');
+  assert.match(source, /<small>month<\/small>/);
+  assert.doesNotMatch(source, /<small>\/ month<\/small>/);
+});
