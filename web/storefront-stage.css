@@ -1,0 +1,322 @@
+/* "Stage" layer (concept E): presentation only, loaded after storefront-design.css.
+   No copy, prices, access rules or behaviour live here. */
+html:root body.rp-premium.rp-premium.rp-premium{
+  --rp-accent:#8b6cff;
+  --rp-accent-hover:#c4b5ff;
+  --rp-bg:#0b0a10;
+  --rp-surface:#15131d;
+  --rp-raised:#1e1b29;
+  --rp-paper:#f4f2fa;
+  --rp-muted:#a9a4ba;
+  --rp-line:#ffffff1a;
+  --rp-on-accent:#0b0a10;
+  --rp-radius:20px;
+  --st-accent-2:#c4b5ff;
+  --st-free:#7ee0b0;
+  --st-ultra:#ffd27a;
+  --st-shadow:0 30px 80px rgba(0,0,0,.6);
+  background:var(--rp-bg)!important;
+}
+
+/* ---------- Background: the looping video stays, tinted to the new palette ---------- */
+html:root body.rp-premium.rp-premium.rp-premium>.rp-wide-background{background-color:var(--rp-bg)!important}
+html:root body.rp-premium.rp-premium.rp-premium>.rp-wide-background:after{
+  background:
+    radial-gradient(60% 55% at 80% 8%,rgba(139,108,255,.26),transparent 70%),
+    linear-gradient(180deg,rgba(11,10,16,.72) 0,rgba(11,10,16,.62) 40%,rgba(11,10,16,.86) 100%)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium>.noise{display:none!important}
+
+/* ---------- Type: heavier headings; capitals are set at the end of the file ---------- */
+html:root body.rp-premium.rp-premium.rp-premium :is(h1,h2,h3,h4,p,li,a,button,span,small,strong,label,input,summary,dt,dd,td,th){text-transform:none!important}
+/* Manrope ships in one weight only; the bundled variable Inter carries the bold headings. */
+html:root body.rp-premium.rp-premium.rp-premium :is(h1,h2,h3,.rp-plan-name,.rp-plan-price,.rp-routine-pager strong,.store-button,.rp-get-started,.cta){font-family:"Routine Inter",Manrope,Arial,sans-serif!important}
+html:root body.rp-premium.rp-premium.rp-premium :is(h1,h2,h3){font-weight:700!important;letter-spacing:-.03em!important}
+html:root body.rp-premium.rp-premium.rp-premium :is(.rp-kicker,.rp-plan-kicker,.eyebrow,.rp-plan-edition,.rp-author>div>p:first-child){
+  color:var(--st-accent-2)!important;font-weight:600!important;letter-spacing:.08em!important;font-size:12px!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium :is(.rp-home .rp-hero h1 span,.about-hero h1 span){display:inline-block!important}
+
+/* ---------- Header ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .site-header{
+  background:rgba(11,10,16,.82)!important;border-bottom:1px solid var(--rp-line)!important;
+  -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .site-header nav a{
+  display:inline-block!important;padding:9px 14px!important;border-radius:999px!important;border:0!important;
+  font-size:15px!important;font-weight:500!important;letter-spacing:0!important;color:var(--rp-muted)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .site-header nav a:after{display:none!important}
+html:root body.rp-premium.rp-premium.rp-premium .site-header nav a:hover{color:var(--rp-paper)!important}
+html:root body.rp-premium.rp-premium.rp-premium .site-header nav a:is(.active,[aria-current="page"]){background:var(--rp-raised)!important;color:var(--rp-paper)!important}
+
+/* ---------- Buttons ---------- */
+html:root body.rp-premium.rp-premium.rp-premium :is(.store-button,.rp-get-started,.cta,.rp-featured-copy a,.menu-button,.rp-catalog-filters button,.rp-author a){
+  border-radius:999px!important;font-weight:600!important;letter-spacing:0!important;font-size:15px!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium :is(.store-button.primary,.rp-get-started,.cta:not(.inverse)){
+  background:var(--rp-accent)!important;border-color:var(--rp-accent)!important;color:var(--rp-on-accent)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium :is(.store-button.primary,.rp-get-started,.cta:not(.inverse)):hover{background:var(--rp-accent-hover)!important;border-color:var(--rp-accent-hover)!important}
+
+/* ---------- Home ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero h1{font-size:clamp(44px,7.4vw,112px)!important;line-height:.98!important;letter-spacing:-.035em!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero h1 span:last-of-type{color:var(--st-accent-2)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero .rp-lead{color:var(--rp-muted)!important;font-size:clamp(17px,1.6vw,21px)!important;line-height:1.5!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-skills{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-skills li{
+  padding:8px 14px!important;border:1px solid var(--rp-line)!important;border-radius:999px!important;background:var(--rp-surface)!important;
+  color:var(--rp-muted)!important;font-size:14px!important;font-weight:500!important;letter-spacing:0!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-featured-routine{
+  border:1px solid var(--rp-line)!important;border-radius:24px!important;background:var(--rp-surface)!important;box-shadow:var(--st-shadow)!important;overflow:hidden!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-featured-copy h2{font-size:17px!important;letter-spacing:-.01em!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-performance-tiles button{border-radius:var(--rp-radius)!important;overflow:hidden!important;border:1px solid var(--rp-line)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-author{
+  border:1px solid var(--rp-line)!important;border-radius:28px!important;overflow:hidden!important;
+  background:linear-gradient(135deg,var(--rp-raised),var(--rp-surface))!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-author>div>p:not(:first-child){font-size:clamp(19px,2.1vw,28px)!important;line-height:1.3!important;font-weight:500!important;letter-spacing:-.01em!important}
+
+/* ---------- Catalogue: 9:16 poster cards ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .rp-routine-intro h1{font-size:clamp(36px,5.4vw,72px)!important;line-height:1!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-catalog-search input{border-radius:999px!important;background:var(--rp-surface)!important;border:1px solid var(--rp-line)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-catalog-filters button{background:var(--rp-surface)!important;border:1px solid var(--rp-line)!important;color:var(--rp-muted)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-catalog-filters button:is(.active,.selected,[aria-pressed="true"]){background:var(--rp-paper)!important;border-color:var(--rp-paper)!important;color:var(--rp-bg)!important}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article.standalone-routine{
+  position:relative!important;aspect-ratio:9/16!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:var(--rp-radius)!important;overflow:hidden!important;background:var(--rp-surface)!important;
+  transition:transform .18s ease!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article.standalone-routine:hover{transform:translateY(-4px)!important}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .individual-card-layout{display:block!important;position:absolute!important;inset:0!important;height:auto!important;padding:0!important}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .rp-card-media{position:absolute!important;inset:0!important;height:auto!important;width:auto!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .rp-card-media :is(img,video){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .rp-card-media:after{
+  content:""!important;position:absolute!important;inset:0!important;display:block!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.35) 0,transparent 26%,transparent 50%,rgba(0,0,0,.9) 100%)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .individual-card-layout>div:not(.rp-card-media){
+  position:absolute!important;left:12px!important;right:12px!important;bottom:12px!important;top:auto!important;padding:0!important;background:none!important;display:block!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article h2{
+  margin:0!important;font-size:clamp(14px,1.25vw,17px)!important;line-height:1.2!important;font-weight:600!important;letter-spacing:0!important;
+  text-align:start!important;overflow-wrap:anywhere!important;color:#fff!important;
+}
+/* The whole card is the link; its label stays in the accessibility tree. */
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .routine-detail-link{
+  position:static!important;display:block!important;width:auto!important;min-height:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;
+  background:none!important;font-size:0!important;line-height:0!important;color:transparent!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .routine-detail-link:before{content:""!important;position:fixed!important;display:none!important}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .routine-detail-link:after{
+  content:""!important;position:absolute!important;inset:-2000px!important;display:block!important;background:none!important;border:0!important;transform:none!important;width:auto!important;height:auto!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .routine-detail-link:focus-visible{outline:0!important}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article:focus-within{outline:3px solid var(--st-accent-2)!important;outline-offset:3px!important}
+
+/* Tier badge */
+html:root body.rp-premium.rp-premium.rp-premium .rp-routine-tier{
+  display:inline-flex!important;align-items:center!important;gap:6px!important;height:26px!important;padding:0 10px!important;border:0!important;border-radius:999px!important;
+  background:rgba(11,10,16,.72)!important;color:#fff!important;font-size:12px!important;font-weight:600!important;letter-spacing:0!important;line-height:1!important;
+  -webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-routine-tier:before{content:""!important;display:block!important;width:7px!important;height:7px!important;border-radius:50%!important;background:var(--rp-accent)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-routine-tier-free:before{background:var(--st-free)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-routine-tier-pro:before{background:var(--st-ultra)!important}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article>.rp-routine-tier{position:absolute!important;left:10px!important;top:10px!important;right:auto!important;z-index:2!important}
+
+/* ---------- Routine page: video left, details right ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail{
+  display:grid!important;grid-template-columns:clamp(240px,26vw,340px) minmax(0,1fr)!important;column-gap:clamp(24px,4vw,56px)!important;row-gap:0!important;
+  grid-template-areas:"media ." "media back" "media tier" "media title" "media controls" "media ." "guide guide" "pager pager"!important;
+  grid-template-rows:1fr auto auto auto auto 1fr auto auto!important;
+  text-align:start!important;justify-items:start!important;align-items:start!important;
+  background:none!important;border:0!important;box-shadow:none!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail>.rp-catalogue-back{grid-area:back!important;position:static!important;justify-self:start!important;margin:0 0 14px!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail>.rp-routine-tier{grid-area:tier!important;position:static!important;justify-self:start!important;margin:0!important;background:var(--rp-raised)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail>h1{
+  grid-area:title!important;margin:14px 0 22px!important;max-width:none!important;text-align:start!important;
+  font-size:clamp(36px,5.2vw,80px)!important;line-height:1!important;overflow-wrap:anywhere!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail>.rp-detail-controls{grid-area:controls!important;margin:0!important;justify-content:flex-start!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail>.rp-routine-player-row{display:contents!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-player-row>:is(.rp-lock-media,.rp-card-media,video,div:not(.rp-routine-pager)){
+  grid-area:media!important;width:100%!important;max-width:none!important;margin:0!important;border-radius:24px!important;overflow:hidden!important;box-shadow:var(--st-shadow)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-pager{
+  grid-area:pager!important;position:static!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;width:100%!important;height:auto!important;
+  margin:14px 0 0!important;pointer-events:auto!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-pager a{
+  position:static!important;width:auto!important;height:auto!important;min-height:0!important;padding:16px 18px!important;transform:none!important;
+  border:1px solid var(--rp-line)!important;border-radius:var(--rp-radius)!important;background:var(--rp-surface)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-pager a:hover{background:var(--rp-raised)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-pager-next{text-align:end!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-pager strong{font-size:17px!important;font-weight:600!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-pager-direction{color:var(--rp-muted)!important;font-size:13px!important}
+
+/* Practice guide: numbered tiles */
+html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide{grid-area:guide!important;width:100%!important;margin:clamp(36px,5vw,64px) 0 0!important;padding:0!important;border:0!important;background:none!important;text-align:start!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide h2{font-size:clamp(24px,3vw,38px)!important;line-height:1.1!important;text-align:start!important;margin:0 0 16px!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide ol{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin:0!important;padding:0!important;counter-reset:st-step!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide li{
+  display:block!important;margin:0!important;padding:24px!important;border:1px solid var(--rp-line)!important;border-radius:var(--rp-radius)!important;background:var(--rp-surface)!important;
+  text-align:start!important;counter-increment:st-step!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide li:before{
+  content:counter(st-step)!important;position:static!important;display:grid!important;place-items:center!important;width:36px!important;height:36px!important;margin:0 0 14px!important;
+  border-radius:50%!important;background:var(--rp-accent)!important;color:var(--rp-on-accent)!important;font-size:16px!important;font-weight:700!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide .rp-practice-icon{display:none!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide h3{margin:0 0 6px!important;font-size:19px!important;line-height:1.2!important;letter-spacing:-.01em!important;text-align:start!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide li p{margin:0!important;color:var(--rp-muted)!important;font-size:15px!important;line-height:1.5!important;text-align:start!important}
+
+/* ---------- Plans: Free, Pro, Ultra ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .rp-plan-copy :is(h1,h2){font-size:clamp(36px,5.4vw,72px)!important;line-height:1!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-plan-offer{border:1px solid var(--rp-line)!important;border-radius:24px!important;background:var(--rp-surface)!important;color:var(--rp-paper)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-offer-free{order:1!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-offer-standard{order:2!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-offer-pro{order:3!important;background:linear-gradient(160deg,#2b2060,#15131d 70%)!important;border-color:var(--rp-accent)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-offer-pro :is(p,span,li,small,del,strong,.rp-plan-name,.rp-plan-price){color:var(--rp-paper)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-plan-offer :is(.rp-plan-rate-note,.rp-plan-features li,.rp-plan-price small,del),
+html:root body.rp-premium.rp-premium.rp-premium .rp-plan-offer>p:not([class]){color:var(--rp-muted)!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-plan-name{font-size:26px!important;font-weight:700!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-plan-price{font-weight:700!important;letter-spacing:-.03em!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-offer-pro .store-button{background:var(--rp-accent)!important;border-color:var(--rp-accent)!important;color:var(--rp-on-accent)!important}
+html:root body.rp-premium.rp-premium.rp-premium :is(.rp-offer-standard,.rp-offer-free) .store-button{background:var(--rp-raised)!important;border-color:var(--rp-line)!important;color:var(--rp-paper)!important}
+
+/* ---------- About, dialogs, footer ---------- */
+html:root body.rp-premium.rp-premium.rp-premium :is(.about-hero,.about-grid article,.contact-band){border:1px solid var(--rp-line)!important;border-radius:24px!important;background:var(--rp-surface)!important}
+html:root body.rp-premium.rp-premium.rp-premium .about-hero h1{font-size:clamp(36px,5.4vw,72px)!important;line-height:1.02!important}
+html:root body.rp-premium.rp-premium.rp-premium dialog.store-dialog{border:1px solid var(--rp-line)!important;border-radius:24px!important;background:var(--rp-surface)!important}
+html:root body.rp-premium.rp-premium.rp-premium footer{border-top:1px solid var(--rp-line)!important;background:none!important}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width:1000px){
+  html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide ol{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:760px){
+  html:root body.rp-premium.rp-premium.rp-premium .site-header nav a{display:block!important;padding:14px 16px!important;font-size:17px!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail{
+    grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;justify-items:center!important;text-align:center!important;
+    grid-template-areas:"back" "tier" "title" "media" "controls" "guide" "pager"!important;
+  }
+  html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail>h1{text-align:center!important;margin:12px 0 18px!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-player-row>:is(.rp-lock-media,.rp-card-media,video,div:not(.rp-routine-pager)){width:min(62vw,280px)!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail>.rp-detail-controls{margin:18px 0 0!important;justify-content:center!important}
+}
+@media (max-width:560px){
+  html:root body.rp-premium.rp-premium.rp-premium .individual-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-practice-guide ol,
+  html:root body.rp-premium.rp-premium.rp-premium .rp-unified-detail .rp-routine-pager{grid-template-columns:minmax(0,1fr)!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article.standalone-routine{transition:none!important}
+  html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article.standalone-routine:hover{transform:none!important}
+}
+
+/* ---------- Home rails ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .st-rails{width:min(100% - 2*var(--rp-space),var(--rp-width))!important;margin:0 auto!important;padding:clamp(8px,2vw,24px) 0 clamp(36px,5vw,64px)!important}
+/* Phones: the headline fills the line. The divisor is the widest word's width in em, so it always fits. */
+@media (max-width:760px){
+  html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-hero-copy h1{font-size:min(calc((100vw - 48px)/5.6),84px)!important;line-height:1!important}
+  html[lang="uk"]:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-hero-copy h1{font-size:min(calc((100vw - 48px)/8.7),84px)!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-hero-copy .rp-lead{font-size:19px!important;line-height:1.45!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-hero-copy .rp-skills li{font-size:15px!important;padding:9px 16px!important}
+}
+html:root body.rp-premium.rp-premium.rp-premium dialog.store-dialog :is(a,button[class*="link"]){color:var(--st-accent-2)!important}
+
+/* ---------- Home hero: neighbouring covers fan out behind the featured routine ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-featured-routine{overflow:visible!important;isolation:isolate!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-featured-routine>video{border-radius:23px 23px 0 0!important;position:relative!important;z-index:1!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-featured-routine>.rp-featured-copy{position:relative!important;z-index:1!important;background:var(--rp-surface)!important;border-radius:0 0 23px 23px!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-fan-side{position:absolute!important;top:9%!important;width:80%!important;aspect-ratio:9/16!important;z-index:-1!important;border-radius:var(--rp-radius)!important;overflow:hidden!important;background:var(--rp-raised)!important;opacity:.6!important;pointer-events:none!important;box-shadow:0 20px 50px rgba(0,0,0,.5)!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-fan-side img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-fan-start{left:-46%!important;transform:rotate(-7deg)!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-fan-end{right:-46%!important;transform:rotate(7deg)!important}
+@media (max-width:560px){
+  html:root body.rp-premium.rp-premium.rp-premium .st-fan-start{left:-30%!important}
+  html:root body.rp-premium.rp-premium.rp-premium .st-fan-end{right:-30%!important}
+}
+/* Pages opened inside the persistent video shell stay see-through. */
+html.rp-embedded-page:root body.rp-premium.rp-premium.rp-premium{background:transparent!important}
+
+/* ---------- Catalogue: four larger cards per row on desktop, full titles ---------- */
+@media (max-width:1100px){html:root body.rp-premium.rp-premium.rp-premium .individual-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}}
+@media (max-width:760px){html:root body.rp-premium.rp-premium.rp-premium .individual-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}}
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article h2{
+  display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;
+  min-block-size:0!important;max-height:none!important;font-size:clamp(14px,1.45vw,20px)!important;text-wrap:balance!important;
+}
+
+/* ---------- Home: larger primary action ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero .rp-get-started{min-height:64px!important;padding:20px 46px!important;font-size:18px!important}
+@media (max-width:560px){html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero .rp-get-started{min-height:58px!important;padding:18px 38px!important;font-size:17px!important}}
+
+/* ---------- Home: software logos as a running strip ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-software{
+  overflow:hidden!important;direction:ltr!important;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent)!important;mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent)!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured .rp-ticker{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;width:max-content!important;min-width:0!important;overflow:visible!important;animation:st-marquee 36s linear infinite!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured .rp-software:is(:hover,:focus-within) .rp-ticker{animation-play-state:paused!important}
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured .rp-logo-group{
+  display:flex!important;flex:none!important;flex-direction:row!important;flex-wrap:nowrap!important;width:auto!important;min-width:0!important;
+  justify-content:flex-start!important;align-items:center!important;gap:clamp(44px,6vw,84px)!important;padding:0 clamp(44px,6vw,84px) 0 0!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured .rp-logo-group img{flex:none!important;width:auto!important;max-width:none!important;height:clamp(20px,2.2vw,28px)!important}
+@keyframes st-marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured .rp-ticker{animation:none!important;width:100%!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured .rp-logo-group{width:100%!important;flex-wrap:wrap!important;justify-content:center!important;padding:0!important;row-gap:22px!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured .rp-logo-group[aria-hidden="true"]{display:none!important}
+  html:root body.rp-premium.rp-premium.rp-premium .rp-home .rp-hero.rp-hero-featured>.rp-software{-webkit-mask-image:none!important;mask-image:none!important}
+}
+
+/* ---------- Home: the library at a glance ---------- */
+html:root body.rp-premium.rp-premium.rp-premium .st-library-head{margin:0 0 clamp(28px,4vw,52px)!important;text-align:center!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-library-head h2{margin:8px 0 clamp(22px,3vw,36px)!important;font-size:clamp(32px,5vw,68px)!important;line-height:1!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:0!important;padding:0!important;list-style:none!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stats li{margin:0!important;padding:0!important;display:block!important;min-width:0!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat{
+  display:grid!important;gap:6px!important;height:100%!important;padding:clamp(18px,2.6vw,32px)!important;border:1px solid var(--rp-line)!important;border-radius:24px!important;
+  background:rgba(21,19,29,.78)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+  color:var(--rp-paper)!important;text-decoration:none!important;text-align:start!important;align-content:start!important;transition:transform .18s ease,border-color .18s ease!important;
+}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat:hover{transform:translateY(-4px)!important;border-color:currentColor!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat b{font-family:"Routine Inter",Manrope,Arial,sans-serif!important;font-size:clamp(48px,8vw,104px)!important;font-weight:700!important;line-height:.9!important;letter-spacing:-.04em!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat strong{font-size:clamp(15px,1.5vw,20px)!important;font-weight:700!important;letter-spacing:.08em!important;color:var(--rp-paper)!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat span{color:var(--rp-muted)!important;font-size:clamp(13px,1.15vw,16px)!important;line-height:1.4!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat-free b{color:var(--st-free)!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat-standard b{color:var(--st-accent-2)!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat-pro b{color:var(--st-ultra)!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat-pro{background:linear-gradient(150deg,rgba(139,108,255,.26),rgba(21,19,29,.78) 60%)!important}
+/* On phones each tier is a full-width row, so long translated labels never clip. */
+@media (max-width:560px){
+  html:root body.rp-premium.rp-premium.rp-premium .st-stats{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  html:root body.rp-premium.rp-premium.rp-premium .st-stat{grid-template-columns:64px minmax(0,1fr)!important;column-gap:14px!important;row-gap:2px!important;align-items:center!important;padding:14px 16px!important;border-radius:18px!important}
+  html:root body.rp-premium.rp-premium.rp-premium .st-stat b{grid-row:1/3!important;font-size:44px!important;text-align:center!important;white-space:nowrap!important}
+  html:root body.rp-premium.rp-premium.rp-premium .st-stat strong{align-self:end!important}
+  html:root body.rp-premium.rp-premium.rp-premium .st-stat span{align-self:start!important}
+}
+html:root body.rp-premium.rp-premium.rp-premium .st-stat :is(strong,span){min-width:0!important;overflow-wrap:anywhere!important}
+@media (prefers-reduced-motion:reduce){html:root body.rp-premium.rp-premium.rp-premium .st-stat{transition:none!important}html:root body.rp-premium.rp-premium.rp-premium .st-stat:hover{transform:none!important}}
+
+/* ---------- Capitals for headings, navigation and buttons ---------- */
+html:root body.rp-premium.rp-premium.rp-premium :is(h1,h2,h3,.site-header nav a,.store-button,.rp-get-started,.cta,.menu-button,.rp-featured-copy a,.rp-catalog-filters button,.rp-author a,.rp-kicker,.rp-plan-kicker,.rp-plan-edition,.rp-plan-name,.rp-routine-tier,.st-stat strong,.rp-routine-back),
+html:root body.rp-premium.rp-premium.rp-premium :is(h1,h2,h3,.site-header nav a,.store-button,.rp-get-started,.cta,.menu-button,.rp-featured-copy a,.rp-catalog-filters button,.rp-author a,.rp-kicker,.rp-plan-kicker,.rp-plan-edition,.rp-plan-name,.rp-routine-tier,.st-stat strong,.rp-routine-back) :is(span,strong,b,small,em){text-transform:uppercase!important}
+html:root body.rp-premium.rp-premium.rp-premium :is(.site-header nav a,.store-button,.rp-get-started,.cta,.menu-button,.rp-featured-copy a,.rp-catalog-filters button,.rp-author a){letter-spacing:.06em!important}
+html:root body.rp-premium.rp-premium.rp-premium .site-header nav a{font-size:13px!important;font-weight:600!important}
+html:root body.rp-premium.rp-premium.rp-premium :is(h1,h2,h3){letter-spacing:-.02em!important}
+/* Track titles keep their own spelling. */
+html:root body.rp-premium.rp-premium.rp-premium :is(.individual-grid>article h2,.rp-featured-copy h2){text-transform:none!important;letter-spacing:0!important}
+html:root body.rp-premium.rp-premium.rp-premium .st-library-head .rp-kicker{text-align:center!important;margin:0!important}
+/* The caption box is inset on both sides, so it must not also carry a full card width. */
+html:root body.rp-premium.rp-premium.rp-premium .individual-grid>article .individual-card-layout>div:not(.rp-card-media){width:auto!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
