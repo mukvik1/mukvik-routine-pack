@@ -26,7 +26,11 @@ const routineNames = new Map([
   ['i-know-you-want-me-chandelier','I Know You Want Me x Chandelier']
 ]);
 
-const PLAN_CENTS = Object.freeze({standard:1500,pro:3000});
+// What a new subscription costs. A running subscription keeps the amount it was created with:
+// the bank charges row.amount_kop, and row.amount_usd_cents records the price that was agreed.
+const PLAN_CENTS = Object.freeze({standard:2000,pro:3000});
+// Pro subscriptions created before amount_usd_cents was recorded were all sold at this price.
+const LEGACY_STANDARD_CENTS = 1500;
 const FREE_PACK_SLUGS = Object.freeze(['routine-04','routine-06',
     ...addedRoutines.filter(routine => routine.tier === 'free').map(routine => routine.slug)]);
 const PRO_SLUGS = Object.freeze(['routine-03','routine-05','call-me-maybe-poker-face',
@@ -174,7 +178,10 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
     const end = +new Date(row?.paid_until);
     if (!upgradeEnabled || row?.tier !== 'standard' ||
         +new Date(row.ultra_until) > now || end - now < 120000) return null;
-    const amountCents = PLAN_CENTS.pro - PLAN_CENTS.standard;
+    // The top-up is the gap between Ultra and what this subscriber pays for Pro, so someone on the
+    // earlier Pro price is not undercharged for the same Ultra period.
+    const amountCents = PLAN_CENTS.pro - (row.amount_usd_cents ?? LEGACY_STANDARD_CENTS);
+    if (!(amountCents > 0)) return null;
     return { amountCents, amountKop: uahKopiykas(amountCents, USD_UAH_RATE), until: row.paid_until };
   }
   async function reconcileUpgrade(db, invoice) {
@@ -307,7 +314,7 @@ function createStandard(settings, { pool, files, getDriveToken, fetchImpl = fetc
       if (row && !row.cancelled_at) {
         if (!row.paid_until && +new Date(row.checkout_expires_at) > Date.now() && (!row.provider_status || ['created','pending'].includes(row.provider_status))) {
           if ((row.tier || 'legacy') !== tier) return {status:409,data:{error:'Cancel the pending subscription in your account before selecting another plan.'}};
-          const pendingPrice = row.amount_usd_cents ?? (tier === 'pro' ? 2500 : 1500);
+          const pendingPrice = row.amount_usd_cents ?? (tier === 'pro' ? 2500 : LEGACY_STANDARD_CENTS);
           if (pendingPrice !== PLAN_CENTS[tier]) return {status:409,data:{error:'Cancel the pending checkout in your account before starting at the current price.'}};
           return { status: 200, data: { checkoutUrl: row.checkout_url } };
         }

@@ -115,7 +115,8 @@ test('checkout requires consent, is reused, grants access only after bank paymen
  const denied={};await s.checkout(denied,user,false);assert.equal(denied.status,400);assert.equal(state.requests.length,0);
  const start={};await s.checkout(start,user,true);assert.equal(start.status,201);
  const {payload}=state.requests[0];
- assert.equal(payload.amount,1500*USD_UAH_RATE);assert.equal(payload.interval,'1m');
+ assert.equal(payload.amount,2000*USD_UAH_RATE);assert.equal(payload.interval,'1m');
+ assert.equal(state.row.amount_usd_cents,2000);
  assert.match(payload.redirectUrl,/subscription=return/);
  const retry={};await s.checkout(retry,user,true);assert.deepEqual(retry.data,start.data);
  assert.equal(state.requests.filter(x=>x.path==='create').length,1);
@@ -126,7 +127,7 @@ test('checkout requires consent, is reused, grants access only after bank paymen
  await s.callback({},callback);
  await s.callback({},callback);
  assert.equal(state.notices.length,1);
- assert.equal(state.notices[0].amount_kop,1500*USD_UAH_RATE);
+ assert.equal(state.notices[0].amount_kop,2000*USD_UAH_RATE);
  const paid={};await s.status(paid,user);assert.equal(paid.data.active,true);
  const cancel={};await s.cancel(cancel,user);
  assert.equal(cancel.data.cancelled,true);assert.equal(cancel.data.active,true);
@@ -255,7 +256,18 @@ test('a paid top-up grants Ultra only through the existing Pro period and next-p
  const before={};
  await subscription.status(before,user);
  assert.equal(before.data.tier,'standard');
- assert.equal(before.data.upgrade.amountCents,1500);
+ // A subscriber at the current Pro price pays the $10 gap to Ultra.
+ assert.equal(before.data.upgrade.amountCents,1000);
+ // Someone who subscribed at the earlier $15 price, or before prices were recorded, still pays $15.
+ const current=state.row.amount_usd_cents;
+ for(const earlier of [1500,null]){
+  state.row.amount_usd_cents=earlier;
+  const quote={};
+  await subscription.status(quote,user);
+  assert.equal(quote.data.upgrade.amountCents,1500);
+  assert.equal(quote.data.upgrade.amountKop,1500*USD_UAH_RATE);
+ }
+ state.row.amount_usd_cents=current;
  assert.equal(before.data.upgrade.amountKop,before.data.upgrade.amountCents*USD_UAH_RATE);
  const end=before.data.paidUntil;
  const tooLow={};
@@ -367,4 +379,23 @@ test('nine new routines have separate audio archives and the requested access ti
   assert.deepEqual(state.events.map(url=>new URL(url).pathname.split('/').at(-1)),item.files.map(f=>f.fileId));
   assert.ok(item.files.every(f=>/\.(mp3|aif)$/i.test(f.name)&&Buffer.concat(chunks).includes(Buffer.from(f.name))));
  }
+});
+
+test('a subscriber on the earlier $15 Pro price keeps that amount on renewal and in the owner notice',async()=>{
+ const {subscription:s,state}=setup();
+ await s.checkout({},user,true);
+ const callback=state.requests[0].payload.webHookUrls.chargeUrl.split('/').at(-1);
+ // The row as it was created before the price change.
+ state.row.amount_kop=1500*USD_UAH_RATE;state.row.amount_usd_cents=1500;
+ state.bankData={...bank(state.row),summary:{totalPaid:2,totalFailed:0}};
+ await s.callback({},callback);
+ assert.equal(state.row.amount_kop,1500*USD_UAH_RATE);
+ assert.equal(state.row.amount_usd_cents,1500);
+ assert.equal(state.notices[0].amount_kop,1500*USD_UAH_RATE);
+ const paid={};await s.status(paid,user);assert.equal(paid.data.active,true);
+ // A bank charge for any other amount is not accepted for this subscription.
+ state.bankData={...bank(state.row),amount:2000*USD_UAH_RATE,summary:{totalPaid:3,totalFailed:0}};
+ const before=state.row.paid_until;
+ await s.callback({},callback).catch(()=>{});
+ assert.deepEqual(state.row.paid_until,before);
 });
