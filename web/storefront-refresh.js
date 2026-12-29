@@ -163,7 +163,7 @@
     const copy=hero.querySelector('.rp-hero-copy');
     const headline=copy.querySelector('h1');
     delete headline.dataset.i18n;
-    headline.innerHTML='<span data-i18n="Watch.">WATCH.</span><br><span data-i18n="Practice.">PRACTICE.</span><br><span data-i18n="Perform.">PERFORM.</span>';
+    headline.innerHTML='<span data-i18n="Watch!">WATCH!</span><br><span data-i18n="Practice!">PRACTICE!</span><br><span data-i18n="Perform!">PERFORM!</span>';
     copy.querySelector('.rp-editorial-kicker')?.remove();
     const lead=copy.querySelector('.rp-lead')||document.createElement('p');lead.className='rp-lead';
     lead.textContent='Learn creative DJ routines with video lessons and downloadable audio.';
@@ -446,6 +446,54 @@
       fragment.append(card);
     }
     grid.prepend(fragment);
+  }
+  // Home: one rail of routine posters per plan, built from the same lists as the catalogue page.
+  const homeMain=document.querySelector('main.rp-home');
+  if(homeMain&&!homeMain.querySelector('.st-rails')){
+    // The library at a glance. The numbers are the same tierCounts the plan cards print, so a newly
+    // imported routine is counted here as soon as it is in the catalogue.
+    const rails=document.createElement('section');
+    rails.className='st-rails';
+    const stat=(tier,label,note)=>'<li><a class="st-stat st-stat-'+tier+'" href="/routines/" data-tier="'+tier+'"><b>'+tierCounts[tier]+'</b><strong'+(label==='FREE'?' data-i18n="FREE"':'')+'>'+label+'</strong><span data-i18n="'+note+'">'+note+'</span></a></li>';
+    const total=tierCounts.free+tierCounts.standard+tierCounts.pro;
+    rails.innerHTML='<div class="st-library-head"><p class="rp-kicker" data-i18n="THE ROUTINE LIBRARY">THE ROUTINE LIBRARY</p>'+
+      '<h2 data-i18n="All '+total+' routines">All '+total+' routines</h2><ul class="st-stats">'+
+      stat('free','FREE','Get started with the free routines.')+
+      stat('standard','Pro','The essentials for your next set.')+
+      stat('pro','Ultra','The full library, including Ultra exclusives.')+'</ul></div>';
+    // A tile opens the catalogue already filtered to its plan, through the view the catalogue itself remembers.
+    window.addEventListener('click',event=>{
+      const tile=event.target.closest?.('.st-stat[data-tier]');
+      if(!tile)return;
+      try { sessionStorage.setItem(catalogueKey,JSON.stringify({tier:tile.dataset.tier,search:'',scroll:0})); } catch {}
+    },true);
+    (homeMain.querySelector('.rp-hero')||homeMain.firstElementChild)?.insertAdjacentElement('afterend',rails);
+    // The plans follow the library directly; the separate performance reel is not shown on the home page.
+    homeMain.querySelector('.rp-promo-wrap')?.remove();
+    if(!homeMain.querySelector('.rp-plan'))rails.insertAdjacentHTML('afterend',plan(false));
+    // The software logos scroll as one continuous strip: the copies exist only to close the loop.
+    const logoGroup=homeMain.querySelector('.rp-software .rp-logo-group');
+    if(logoGroup&&logoGroup.parentElement.children.length===1){
+      for(let copy=0;copy<3;copy++){
+        const clone=logoGroup.cloneNode(true);
+        clone.setAttribute('aria-hidden','true');
+        clone.querySelectorAll('img').forEach(image=>{image.alt='';});
+        logoGroup.parentElement.append(clone);
+      }
+    }
+    // Two neighbouring covers fan out behind the featured routine; they are decoration only.
+    const featured=homeMain.querySelector('.rp-featured-routine');
+    if(featured&&!featured.querySelector('.st-fan-side')){
+      const featuredHref=featured.querySelector('a[href]')?.getAttribute('href');
+      freeRoutines.map(([,slug])=>({href:freePath(slug),image:'/assets/free-videos/'+slug+'.jpg'})).filter(routine=>routine.href!==featuredHref).slice(0,2).forEach((routine,index)=>{
+        const side=document.createElement('span');
+        side.className='st-fan-side '+(index?'st-fan-end':'st-fan-start');
+        side.setAttribute('aria-hidden','true');
+        const image=document.createElement('img');
+        image.alt='';image.decoding='async';image.src=routine.image;
+        side.append(image);featured.prepend(side);
+      });
+    }
   }
   if (/^\/price(?:\/index\.html|\/)?$/.test(location.pathname)) {
     document.querySelector('main')?.insertAdjacentHTML('beforeend',plan(false));
