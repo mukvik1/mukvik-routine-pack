@@ -67,7 +67,7 @@
     const heading = home || detail ? 'h2' : 'h1';
     const offer = (tier, name, price, futurePrice, description) =>
       '<div class="rp-plan-offer rp-offer-' + tier + '" hidden data-plan-tier="' + tier + '"><p class="rp-plan-name">' + name + '</p><span class="rp-plan-edition">' + (tier==='pro'?'FULL LIBRARY':'ESSENTIALS') + '</span>' +
-      '<p class="rp-plan-price"><del class="rp-plan-future-price" title="Planned 2027 price">$' + futurePrice + '</del> $' + price + ' <small>/ month</small></p><p class="rp-plan-rate-note">Same price on renewal.</p><p>' + description + '</p>' +
+      '<p class="rp-plan-price"><del class="rp-plan-future-price" title="Planned 2027 price">$' + futurePrice + '</del> $' + price + ' <small>month</small></p><p class="rp-plan-rate-note">Same price on renewal.</p><p>' + description + '</p>' +
       '<ul class="rp-plan-features"><li>' + (tier === 'pro' ? 'All ' + (tierCounts.free + tierCounts.standard + tierCounts.pro) + ' routines' : tierCounts.standard + ' Pro routines') +
       '</li><li>Video previews</li><li>Downloads with an active subscription</li></ul>' +
       '<div class="rp-plan-pending" role="status">Checking availability…</div></div>';
